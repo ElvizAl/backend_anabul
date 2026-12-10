@@ -9,7 +9,7 @@ import type {
   RegisterInput,
   LoginInput,
   RefreshInput
-} from './auth.schema'
+} from '@/modules/auth/auth.schema'
 
 export const authService = {
   async register(input: RegisterInput) {

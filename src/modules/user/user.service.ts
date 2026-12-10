@@ -4,7 +4,7 @@ import { AppError } from '@/shared/errors/app.error'
 import type {
   UpdateUserInput,
   PaginationInput
-} from './user.schema'
+} from '@/modules/user/user.schema'
 
 export const userService = {
   async findAll({ page, limit }: PaginationInput) {

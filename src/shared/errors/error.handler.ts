@@ -3,7 +3,7 @@ import { HTTPException } from 'hono/http-exception'
 
 import { Prisma } from '@/generated/prisma/client'
 import { failure } from '@/shared/utils/response'
-import { AppError } from './app.error'
+import { AppError } from '@/shared/errors/app.error'
 
 export const errorHandler: ErrorHandler = (err, c) => {
   if (err instanceof AppError) {

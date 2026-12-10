@@ -8,13 +8,13 @@ import { success } from '@/shared/utils/response'
 
 import type { AuthEnv } from '@/shared/types/auth.type'
 
-import { authService } from './auth.service'
+import { authService } from '@/modules/auth/auth.service'
 
 import {
   registerSchema,
   loginSchema,
   refreshSchema
-} from './auth.schema'
+} from '@/modules/auth/auth.schema'
 
 export const authRoute = new Hono<AuthEnv>()
 
