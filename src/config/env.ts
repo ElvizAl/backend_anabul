@@ -1,0 +1,31 @@
+import { z } from 'zod'
+
+const envSchema = z.object({
+  PORT: z.coerce.number()
+    .int()
+    .min(1)
+    .max(65535)
+    .default(3000),
+
+  NODE_ENV: z.enum([
+    'development',
+    'production',
+    'test'
+  ]).default('development'),
+
+  DATABASE_URL: z.url(),
+
+  JWT_SECRET: z.string().regex(/^[a-f0-9]{64}$/),
+
+  JWT_EXPIRES_IN: z.coerce.number()
+    .int()
+    .positive()
+    .default(900),
+
+  REFRESH_TOKEN_EXPIRES_IN: z.coerce.number()
+    .int()
+    .positive()
+    .default(604800)
+})
+
+export const env = envSchema.parse(Bun.env)
