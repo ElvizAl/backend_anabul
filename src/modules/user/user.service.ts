@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma'
+import { purgeChatMemory } from '@/lib/memory'
 import { AppError } from '@/shared/errors/app.error'
 
 import type {
@@ -54,8 +55,13 @@ export const userService = {
   },
 
   async delete(id: string) {
-    return prisma.user.delete({
-      where: { id }
+    return prisma.$transaction(async tx => {
+      const { chats, ...user } = await tx.user.delete({
+        where: { id },
+        include: { chats: { select: { id: true } } }
+      })
+      await purgeChatMemory(tx, id, chats.map(chat => chat.id), 'account')
+      return user
     })
   }
 }

@@ -4,7 +4,7 @@ import { aiConfig } from '@/config/ai';
 
 import { llm } from '@/lib/llm';
 
-import { memory } from '@/lib/memory';
+import { createChatMemory } from '@/lib/memory';
 
 import type {
   AgentContext,
@@ -51,7 +51,7 @@ export const createCatHealthAgent = async (
     outputSchema: agentResponseSchema,
 
     memory: {
-      store: memory,
+      store: createChatMemory(context.userId, context.chatId),
 
       savePolicy: 'turn',
     },
