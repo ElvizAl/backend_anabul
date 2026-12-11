@@ -10,6 +10,9 @@ export const ragConfig = {
   },
 
   retrieval: {
-    topK: 5,
+    initialTopK: 10,
+    refinedTopK: 5,
+    maxTopK: 10,
   },
+
 } as const

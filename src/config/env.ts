@@ -32,6 +32,12 @@ const envSchema = z.object({
   SUMOPOD_API_KEY: z.string().min(1),
 
   SUMOPOD_BASE_URL: z.url(),
+
+  LLM_BASE_URL: z.url(),
+
+  LLM_API_KEY: z.string().min(1),
+
+  LLM_MODEL: z.string().min(1),
 })
 
 export const env = envSchema.parse(Bun.env)
