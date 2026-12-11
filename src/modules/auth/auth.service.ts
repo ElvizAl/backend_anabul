@@ -4,12 +4,29 @@ import { env } from '@/config/env'
 import { jwt } from '@/shared/utils/jwt'
 import { token } from '@/shared/utils/token'
 import { AppError } from '@/shared/errors/app.error'
+import { checkLoginLimit, loginKey } from '@/modules/auth/login-limit'
+import type { PaginationInput } from '@/modules/user/user.schema'
 
 import type {
   RegisterInput,
   LoginInput,
   RefreshInput
 } from '@/modules/auth/auth.schema'
+
+type LoginConnection = {
+  ipAddress?: string
+  userAgent?: string
+}
+
+const deviceFields = {
+  deviceName: true,
+  platform: true,
+  userAgent: true,
+  ipAddress: true
+} as const
+
+// Keep password verification work comparable for unknown accounts.
+const dummyHash = Bun.password.hash(token.generate(), { algorithm: 'argon2id' })
 
 export const authService = {
   async register(input: RegisterInput) {
@@ -43,7 +60,10 @@ export const authService = {
     })
   },
 
-  async login(input: LoginInput) {
+  async login(input: LoginInput, connection: LoginConnection = {}) {
+    const accountKey = loginKey(input.email)
+    await checkLoginLimit(prisma, accountKey)
+
     const user = await prisma.user.findUnique({
       where: {
         email: input.email
@@ -54,42 +74,55 @@ export const authService = {
       }
     })
 
-    if (
-      !user ||
-      !(await Bun.password.verify(
-        input.password,
-        user.passwordHash
-      ))
-    ) {
-      throw new AppError(
-        'Invalid email or password',
-        401
-      )
+    const verified = await Bun.password.verify(
+      input.password,
+      user?.passwordHash ?? await dummyHash
+    )
+    const device = {
+      deviceName: input.deviceName,
+      platform: input.platform,
+      ipAddress: connection.ipAddress,
+      userAgent: connection.userAgent
     }
-
     const refreshToken = token.generate()
 
-    const session = await prisma.session.create({
-      data: {
-        userId: user.id,
+    const session = await prisma.$transaction(async tx => {
+      // Serialize the final check and write across processes, outside Argon2.
+      await tx.$queryRaw`
+        SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${accountKey}, 0))
+      `
+      await checkLoginLimit(tx, accountKey)
 
-        expiresAt: new Date(
-          Date.now() +
-          env.REFRESH_TOKEN_EXPIRES_IN * 1000
-        ),
+      await tx.loginAttempt.create({
+        data: {
+          accountKey,
+          userId: user?.id,
+          success: !!user && verified,
+          ...(user ? device : {}),
+          createdAt: new Date()
+        }
+      })
 
-        refreshTokens: {
-          create: {
-            tokenHash: token.hash(refreshToken)
+      // Commit failures before returning a 401.
+      if (!user || !verified) return null
+
+      return tx.session.create({
+        data: {
+          userId: user.id,
+          ...device,
+          expiresAt: new Date(Date.now() + env.REFRESH_TOKEN_EXPIRES_IN * 1000),
+          refreshTokens: {
+            create: { tokenHash: token.hash(refreshToken) }
           }
         }
-      }
+      })
     })
 
-    const accessToken = await jwt.sign(
-      user.id,
-      session.id
-    )
+    if (!session) {
+      throw new AppError('Invalid email or password', 401)
+    }
+
+    const accessToken = await jwt.sign(session.userId, session.id)
 
     return {
       accessToken,
@@ -140,6 +173,11 @@ export const authService = {
 
         // Detect refresh token reuse
         if (consumed.count === 0) {
+          // Another request consumed the token while we waited for the session lock.
+          if (current.usedAt === null) {
+            throw new AppError('Refresh already in progress', 409)
+          }
+
           await tx.session.update({
             where: {
               id: current.sessionId
@@ -241,6 +279,7 @@ export const authService = {
       },
       select: {
         id: true,
+        ...deviceFields,
         createdAt: true,
         expiresAt: true,
         lastUsedAt: true
@@ -249,6 +288,42 @@ export const authService = {
         createdAt: 'desc'
       }
     })
+  },
+
+  async revokeSession(userId: string, sessionId: string) {
+    const now = new Date()
+    const result = await prisma.session.updateMany({
+      where: {
+        id: sessionId,
+        userId,
+        revokedAt: null,
+        expiresAt: { gt: now }
+      },
+      data: { revokedAt: now }
+    })
+
+    if (result.count === 0) {
+      throw new AppError('Session not found', 404)
+    }
+  },
+
+  async loginHistory(userId: string, { page, limit }: PaginationInput) {
+    const where = { userId }
+    const [items, total] = await prisma.$transaction([
+      prisma.loginAttempt.findMany({
+        where,
+        select: { success: true, createdAt: true, ...deviceFields },
+        orderBy: { id: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit
+      }),
+      prisma.loginAttempt.count({ where })
+    ], { isolationLevel: 'RepeatableRead' })
+
+    return {
+      items,
+      meta: { page, limit, total, totalPages: Math.ceil(total / limit) }
+    }
   },
 
   async me(userId: string) {

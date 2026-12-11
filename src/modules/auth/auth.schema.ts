@@ -14,7 +14,9 @@ export const registerSchema = z.object({
 
 export const loginSchema = z.object({
   email: emailSchema,
-  password: z.string().min(1).max(128)
+  password: z.string().min(1).max(128),
+  deviceName: z.string().trim().min(1).max(100).optional(),
+  platform: z.string().trim().min(1).max(40).optional()
 }).strict()
 
 export const refreshSchema = z.object({

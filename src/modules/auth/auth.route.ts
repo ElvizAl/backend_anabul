@@ -1,4 +1,6 @@
 import { Hono } from 'hono'
+import { getConnInfo } from '@hono/bun'
+import { idSchema, paginationSchema } from '@/modules/user/user.schema'
 
 import { validate } from '@/shared/middlewares/validate.middleware'
 import { authenticate } from '@/shared/middlewares/authenticate.middleware'
@@ -55,7 +57,10 @@ export const authRoute = new Hono<AuthEnv>()
 
     async (c) => {
       const input = c.req.valid('json')
-      const tokens = await authService.login(input)
+      const tokens = await authService.login(input, {
+        ipAddress: getConnInfo(c).remote.address,
+        userAgent: c.req.header('User-Agent')?.slice(0, 512)
+      })
 
       return c.json(success(tokens))
     }
@@ -123,6 +128,30 @@ export const authRoute = new Hono<AuthEnv>()
           current: session.id === sessionId
         }))
       ))
+    }
+  )
+
+  .delete(
+    '/sessions/:id',
+    authenticate,
+    validate('param', idSchema),
+    async (c) => {
+      const { id } = c.req.valid('param')
+      await authService.revokeSession(c.get('user').id, id)
+      return c.json(success(null))
+    }
+  )
+
+  .get(
+    '/login-history',
+    authenticate,
+    validate('query', paginationSchema),
+    async (c) => {
+      const history = await authService.loginHistory(
+        c.get('user').id,
+        c.req.valid('query')
+      )
+      return c.json(success(history))
     }
   )
 

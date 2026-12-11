@@ -32,6 +32,7 @@ export const authenticate = defineMiddleware<AuthEnv>(
       },
       select: {
         id: true,
+        lastUsedAt: true,
         user: {
           select: {
             id: true,
@@ -46,6 +47,20 @@ export const authenticate = defineMiddleware<AuthEnv>(
         'Session expired or revoked',
         401
       )
+    }
+
+    // Avoid writing to the session on every authenticated request.
+    const cutoff = new Date(Date.now() - 5 * 60_000)
+    if (session.lastUsedAt < cutoff) {
+      await prisma.session.updateMany({
+        where: {
+          id: session.id,
+          lastUsedAt: { lt: cutoff },
+          revokedAt: null,
+          expiresAt: { gt: new Date() }
+        },
+        data: { lastUsedAt: new Date() }
+      })
     }
 
     c.set('user', {

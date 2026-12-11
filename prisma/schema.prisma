@@ -59,6 +59,7 @@ model User {
   role         Role      @default(USER)
 
   sessions     Session[]
+  loginAttempts LoginAttempt[]
   cats  Cat[]
   chats Chat[]
 
@@ -71,6 +72,10 @@ model User {
 model Session {
   id            String         @id @default(uuid())
   userId        String
+  deviceName    String?
+  platform      String?
+  userAgent     String?
+  ipAddress     String?
 
   expiresAt     DateTime
   revokedAt     DateTime?
@@ -84,6 +89,25 @@ model Session {
   @@index([userId])
   @@index([expiresAt])
   @@map("sessions")
+}
+
+model LoginAttempt {
+  id         Int      @id @default(autoincrement())
+  accountKey String
+  userId     String?
+  success    Boolean
+  deviceName String?
+  platform   String?
+  userAgent  String?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, id])
+  @@index([accountKey, id])
+  @@index([createdAt])
+  @@map("login_attempts")
 }
 
 model RefreshToken {
