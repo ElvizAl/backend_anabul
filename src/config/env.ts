@@ -25,7 +25,13 @@ const envSchema = z.object({
   REFRESH_TOKEN_EXPIRES_IN: z.coerce.number()
     .int()
     .positive()
-    .default(604800)
+    .default(604800),
+  
+  QDRANT_URL: z.url(),
+
+  SUMOPOD_API_KEY: z.string().min(1),
+
+  SUMOPOD_BASE_URL: z.url(),
 })
 
 export const env = envSchema.parse(Bun.env)
