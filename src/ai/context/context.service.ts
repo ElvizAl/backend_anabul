@@ -9,7 +9,7 @@ import {
 
   type AgentContext,
   type UpdateContext,
-} from './context.schema';
+} from '@/ai/context/context.schema';
 
 export const contextService = {
   async get(context: AgentContext) {

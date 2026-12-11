@@ -4,27 +4,27 @@ import type {
 
 import {
   createGetCatProfileTool,
-} from './get-cat-profile.tool';
+} from '@/ai/tools/get-cat-profile.tool';
 
 import {
   searchDiseasesTool,
-} from './search-diseases.tool';
+} from '@/ai/tools/search-diseases.tool';
 
 import {
   getDiseaseDetailsTool,
-} from './get-disease-details.tool';
+} from '@/ai/tools/get-disease-details.tool';
 
 import {
   createUpdateContextTool,
-} from './update-context.tool';
+} from '@/ai/tools/update-context.tool';
 
 import {
   createAssessContextTool,
-} from './assess-context.tool';
+} from '@/ai/tools/assess-context.tool';
 
 import {
   askQuestionsTool,
-} from './ask-questions.tool';
+} from '@/ai/tools/ask-questions.tool';
 
 export const createCatHealthTools = (
   context: AgentContext,

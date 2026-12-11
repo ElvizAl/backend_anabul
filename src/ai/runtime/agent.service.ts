@@ -22,7 +22,7 @@ import type {
 
 import {
   interactionService,
-} from './interaction.service';
+} from '@/ai/runtime/interaction.service';
 
 // Prevent concurrent runs within one process.
 const activeChats = new Set<string>();
