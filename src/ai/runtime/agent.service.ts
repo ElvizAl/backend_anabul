@@ -27,7 +27,7 @@ import {
 // Prevent concurrent runs within one process.
 const activeChats = new Set<string>();
 
-const withChatLock = async <T>(
+export const withChatLock = async <T>(
   chatId: string,
   operation: () => Promise<T>,
 ): Promise<T> => {
@@ -44,6 +44,53 @@ const withChatLock = async <T>(
     return await operation();
   } finally {
     activeChats.delete(chatId);
+  }
+};
+
+const withScreeningRun = async <T>(
+  context: AgentContext,
+  operation: () => Promise<T>,
+): Promise<T> => {
+  if (!context.screeningId) return operation();
+
+  const where = {
+    id: context.screeningId,
+
+    chatId: context.chatId,
+
+    chat: {
+      userId: context.userId,
+    },
+  };
+
+  await prisma.screening.updateMany({
+    where: {
+      ...where,
+
+      status: {
+        in: ['COLLECTING', 'WAITING_FOR_USER', 'ANALYZING'],
+      },
+    },
+
+    data: {
+      status: 'ANALYZING',
+    },
+  });
+
+  try {
+    return await operation();
+  } finally {
+    await prisma.screening.updateMany({
+      where: {
+        ...where,
+
+        status: 'ANALYZING',
+      },
+
+      data: {
+        status: 'COLLECTING',
+      },
+    });
   }
 };
 
@@ -196,31 +243,33 @@ export const agentService = {
 
       // Phase 5: medical input guardrails.
 
-      const agent =
-        await createCatHealthAgent(context);
+      return withScreeningRun(context, async () => {
+        const agent =
+          await createCatHealthAgent(context);
 
-      const outcome = await agent.generate({
-        prompt: input,
+        const outcome = await agent.generate({
+          prompt: input,
 
-        session: {
-          sessionId: context.chatId,
+          session: {
+            sessionId: context.chatId,
 
-          userId: context.userId,
-        },
+            userId: context.userId,
+          },
 
-        toolConcurrency:
-          aiConfig.agent.toolConcurrency,
+          toolConcurrency:
+            aiConfig.agent.toolConcurrency,
 
-        abortSignal: AbortSignal.timeout(
-          aiConfig.agent.timeoutMs,
-        ),
+          abortSignal: AbortSignal.timeout(
+            aiConfig.agent.timeoutMs,
+          ),
+        });
+
+        return this.handleOutcome(
+          context,
+
+          outcome,
+        );
       });
-
-      return this.handleOutcome(
-        context,
-
-        outcome,
-      );
     });
   },
 
@@ -250,36 +299,38 @@ export const agentService = {
         // Phase 5: check emergency signs
         // in validated form answers.
 
-        const agent =
-          await createCatHealthAgent(context);
+        return await withScreeningRun(context, async () => {
+          const agent =
+            await createCatHealthAgent(context);
 
-        const outcome = await agent.resume(
-          pending.continuation,
+          const outcome = await agent.resume(
+            pending.continuation,
 
-          pending.response,
+            pending.response,
 
-          {
-            toolConcurrency:
-              aiConfig.agent.toolConcurrency,
+            {
+              toolConcurrency:
+                aiConfig.agent.toolConcurrency,
 
-            abortSignal: AbortSignal.timeout(
-              aiConfig.agent.timeoutMs,
-            ),
-          },
-        );
-
-        const result =
-          await this.handleOutcome(
-            context,
-
-            outcome,
+              abortSignal: AbortSignal.timeout(
+                aiConfig.agent.timeoutMs,
+              ),
+            },
           );
 
-        await interactionService.complete(
-          pending.id,
-        );
+          const result =
+            await this.handleOutcome(
+              context,
 
-        return result;
+              outcome,
+            );
+
+          await interactionService.complete(
+            pending.id,
+          );
+
+          return result;
+        });
       } catch (error) {
         await interactionService.cancel(
           pending.id,

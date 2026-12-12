@@ -1,5 +1,13 @@
 import { Hono } from 'hono'
 
+import {
+  answerInteractionSchema,
+  chatInteractionParamsSchema,
+  chatQuerySchema,
+  createChatSchema,
+  sendMessageSchema,
+  updateChatSchema
+} from '@/modules/chat/chat.schema'
 import { chatService } from '@/modules/chat/chat.service'
 import { idSchema } from '@/modules/user/user.schema'
 import { authenticate } from '@/shared/middlewares/authenticate.middleware'
@@ -8,13 +16,77 @@ import type { AuthEnv } from '@/shared/types/auth.type'
 import { success } from '@/shared/utils/response'
 
 export const chatRoute = new Hono<AuthEnv>()
-  .delete(
+  .use('*', authenticate)
+
+  .post('/', validate('json', createChatSchema), async (c) => {
+    const chat = await chatService.create(c.get('user').id, c.req.valid('json'))
+    return c.json(success(chat), 201)
+  })
+
+  .get('/', validate('query', chatQuerySchema), async (c) => {
+    const chats = await chatService.findAll(c.get('user').id, c.req.valid('query'))
+    return c.json(success(chats))
+  })
+
+  .get('/:id', validate('param', idSchema), async (c) => {
+    const { id } = c.req.valid('param')
+    const chat = await chatService.findById(c.get('user').id, id)
+    return c.json(success(chat))
+  })
+
+  .patch(
     '/:id',
-    authenticate,
     validate('param', idSchema),
+    validate('json', updateChatSchema),
     async (c) => {
       const { id } = c.req.valid('param')
-      await chatService.delete(c.get('user').id, id)
-      return c.json(success(null))
+      const chat = await chatService.update(c.get('user').id, id, c.req.valid('json'))
+      return c.json(success(chat))
+    }
+  )
+
+  .delete('/:id', validate('param', idSchema), async (c) => {
+    const { id } = c.req.valid('param')
+    await chatService.delete(c.get('user').id, id)
+    return c.json(success(null))
+  })
+
+  .get('/:id/messages', validate('param', idSchema), async (c) => {
+    const { id } = c.req.valid('param')
+    const history = await chatService.getHistory(c.get('user').id, id)
+    return c.json(success(history))
+  })
+
+  .post(
+    '/:id/messages',
+    validate('param', idSchema),
+    validate('json', sendMessageSchema),
+    async (c) => {
+      const { id } = c.req.valid('param')
+      const { message } = c.req.valid('json')
+      const outcome = await chatService.sendMessage(c.get('user').id, id, message)
+      return c.json(success(outcome))
+    }
+  )
+
+  .get('/:id/interactions/pending', validate('param', idSchema), async (c) => {
+    const { id } = c.req.valid('param')
+    const pending = await chatService.getPendingInteraction(c.get('user').id, id)
+    return c.json(success(pending))
+  })
+
+  .post(
+    '/:id/interactions/:interactionId',
+    validate('param', chatInteractionParamsSchema),
+    validate('json', answerInteractionSchema),
+    async (c) => {
+      const { id, interactionId } = c.req.valid('param')
+      const outcome = await chatService.answerInteraction(
+        c.get('user').id,
+        id,
+        interactionId,
+        c.req.valid('json')
+      )
+      return c.json(success(outcome))
     }
   )

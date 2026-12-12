@@ -6,7 +6,7 @@ import { ragConfig } from '@/config/rag'
 
 export async function searchDiseases(
   query: string,
-  topK = ragConfig.retrieval.topK,
+  topK = ragConfig.retrieval.initialTopK,
 ) {
   return retrieveDocuments({
     store: diseaseStore,

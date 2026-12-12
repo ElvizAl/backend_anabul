@@ -9,6 +9,6 @@ export async function searchDiseases(query: string) {
 
   return diseaseStore.search({
     vector: embedding.vector,
-    topK: ragConfig.retrieval.topK,
+    topK: ragConfig.retrieval.initialTopK,
   })
 }

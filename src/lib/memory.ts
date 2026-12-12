@@ -32,6 +32,12 @@ export function createChatMemory(userId: string, chatId: string) {
   })
 }
 
+export function loadChatMemory(userId: string, chatId: string) {
+  return createChatMemory(userId, chatId).load({
+    scope: { sessionId: chatId, userId }
+  })
+}
+
 // Run after deleting the owner or chat, inside the same transaction.
 export async function purgeChatMemory(
   tx: typeof delegates,

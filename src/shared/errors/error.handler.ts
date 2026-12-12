@@ -51,6 +51,12 @@ export const errorHandler: ErrorHandler = (err, c) => {
           failure('Resource not found'),
           404
         )
+
+      case 'P2003':
+        return c.json(
+          failure('Resource is referenced by another record'),
+          409
+        )
     }
   }
 

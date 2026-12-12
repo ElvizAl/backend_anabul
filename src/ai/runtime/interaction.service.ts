@@ -1,5 +1,7 @@
 import type { AgentOutcome } from '@anvia/core/agent';
 
+import { Prisma } from '@/generated/prisma/client';
+
 import {
   parseAgentContinuation,
   parseAgentInteractionResponse,
@@ -45,6 +47,10 @@ export const interactionService = {
           id: context.screeningId ?? '',
 
           chatId: context.chatId,
+
+          status: {
+            in: ['COLLECTING', 'ANALYZING', 'WAITING_FOR_USER'],
+          },
 
           clarificationRounds: {
             lt: aiConfig.screening
@@ -126,23 +132,37 @@ export const interactionService = {
         pending.continuation,
       );
 
-    const response =
-      parseAgentInteractionResponse(input);
+    let response: ReturnType<typeof parseAgentInteractionResponse>;
+    try {
+      response =
+        parseAgentInteractionResponse(input);
 
-    if (
-      continuation.interaction.id !== interactionId ||
-      response.type !== 'tool-question'
-    ) {
+      if (
+        continuation.interaction.id !== interactionId ||
+        response.type !== 'tool-question'
+      ) {
+        throw new AppError(
+          'Interaction mismatch',
+          400,
+        );
+      }
+
+      assertAgentInteractionResponse(
+        continuation.interaction,
+        response,
+      );
+    } catch (error) {
+      if (error instanceof AppError) {
+        throw error;
+      }
+
       throw new AppError(
-        'Interaction mismatch',
+        error instanceof Error
+          ? error.message
+          : 'Invalid interaction response',
         400,
       );
     }
-
-    assertAgentInteractionResponse(
-      continuation.interaction,
-      response,
-    );
 
     const claimed =
       await prisma.agentInteraction.updateMany({
@@ -194,7 +214,7 @@ export const interactionService = {
 
         completedAt: new Date(),
 
-        continuation: undefined,
+        continuation: Prisma.DbNull,
       },
     });
   },
