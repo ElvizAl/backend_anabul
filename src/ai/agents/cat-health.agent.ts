@@ -11,6 +11,7 @@ import { CAT_HEALTH_INSTRUCTIONS } from '@/ai/prompts/cat-health.prompt'
 import { agentResponseSchema } from '@/ai/schemas/response.schema'
 import { createCatHealthTools } from '@/ai/tools'
 import { aiConfig } from '@/config/ai'
+import { lensObserver } from '@/lib/lens'
 import { llm } from '@/lib/llm'
 import { createChatMemory } from '@/lib/memory'
 
@@ -94,6 +95,11 @@ export const createCatHealthAgent = async (
     ),
 
     guardrails: createMedicalGuardrails(evidence),
+
+    observability: {
+      observers: { lens: lensObserver },
+      primaryTrace: 'lens',
+    },
 
     lifecycle: {
       async onToolFinish(event) {

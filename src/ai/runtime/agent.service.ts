@@ -24,6 +24,8 @@ import {
   agentResponseSchema,
   type AgentResponse,
 } from '@/ai/schemas/response.schema'
+import { consumeAgentStream } from '@/ai/streaming/stream.service'
+import type { RunOptions } from '@/ai/streaming/stream.types'
 import { aiConfig } from '@/config/ai'
 import { prisma } from '@/lib/prisma'
 import { AppError } from '@/shared/errors/app.error'
@@ -87,6 +89,11 @@ const withScreeningRun = async <T>(
       },
     })
   }
+}
+
+const createRunSignal = (signal?: AbortSignal) => {
+  const timeout = AbortSignal.timeout(aiConfig.agent.timeoutMs)
+  return signal ? AbortSignal.any([signal, timeout]) : timeout
 }
 
 const createSafeTextFallback = (message: string) => {
@@ -302,6 +309,7 @@ export const agentService = {
     userId: string,
     chatId: string,
     message: string,
+    options: RunOptions = {},
   ) {
     const parsedInput = z
       .string()
@@ -363,16 +371,28 @@ export const agentService = {
       }
 
       return withScreeningRun(context, async () => {
-        const { agent, evidence } = await createCatHealthAgent(context, input)
+        const signal = createRunSignal(options.signal)
+        signal.throwIfAborted()
 
-        const outcome = await agent.generate({
+        const { agent, evidence } = await createCatHealthAgent(context, input)
+        signal.throwIfAborted()
+
+        const stream = agent.stream({
           prompt: input,
           session: {
             sessionId: context.chatId,
             userId: context.userId,
           },
           toolConcurrency: aiConfig.agent.toolConcurrency,
-          abortSignal: AbortSignal.timeout(aiConfig.agent.timeoutMs),
+          abortSignal: signal,
+        })
+
+        const outcome = await consumeAgentStream(stream, options.emit)
+        signal.throwIfAborted()
+
+        await options.emit?.({
+          type: 'status',
+          message: 'Memeriksa hasil dan referensi kesehatan...',
         })
 
         return this.handleOutcome(context, outcome, evidence)
@@ -385,6 +405,7 @@ export const agentService = {
     chatId: string,
     interactionId: string,
     input: unknown,
+    options: RunOptions = {},
   ) {
     const context = await this.getContext(userId, chatId)
 
@@ -412,19 +433,29 @@ export const agentService = {
         const currentUserInput = buildTrustedResumeUserInput(answered)
 
         return await withScreeningRun(context, async () => {
+          const signal = createRunSignal(options.signal)
+          signal.throwIfAborted()
+
           const { agent, evidence } = await createCatHealthAgent(
             context,
             currentUserInput,
           )
+          signal.throwIfAborted()
 
-          const outcome = await agent.resume(
-            pending.continuation,
-            pending.response,
-            {
-              toolConcurrency: aiConfig.agent.toolConcurrency,
-              abortSignal: AbortSignal.timeout(aiConfig.agent.timeoutMs),
-            },
-          )
+          const stream = agent.stream({
+            continuation: pending.continuation,
+            response: pending.response,
+            toolConcurrency: aiConfig.agent.toolConcurrency,
+            abortSignal: signal,
+          })
+
+          const outcome = await consumeAgentStream(stream, options.emit)
+          signal.throwIfAborted()
+
+          await options.emit?.({
+            type: 'status',
+            message: 'Memeriksa hasil dan referensi kesehatan...',
+          })
 
           const result = await this.handleOutcome(context, outcome, evidence)
 

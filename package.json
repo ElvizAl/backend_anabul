@@ -10,10 +10,13 @@
     "db:deploy": "bunx --bun prisma migrate deploy",
     "db:studio": "bunx --bun prisma studio",
     "knowledge:ingest": "bun run scripts/ingest.ts",
-    "knowledge:search": "bun run scripts/search.ts"
+    "knowledge:search": "bun run scripts/search.ts",
+    "eval": "bun evals/index.ts smoke",
+    "eval:full": "bun evals/index.ts full"
   },
   "dependencies": {
     "@anvia/core": "^1.27.1",
+    "@anvia/lens": "^1.3.3",
     "@anvia/memory-prisma": "^1.5.0",
     "@anvia/openai": "^1.4.3",
     "@anvia/qdrant": "^1.3.0",

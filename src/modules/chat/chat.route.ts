@@ -8,12 +8,16 @@ import {
   sendMessageSchema,
   updateChatSchema
 } from '@/modules/chat/chat.schema'
-import { chatService } from '@/modules/chat/chat.service'
+import {
+  assertAgentDevelopment,
+  chatService
+} from '@/modules/chat/chat.service'
 import { idSchema } from '@/modules/user/user.schema'
 import { authenticate } from '@/shared/middlewares/authenticate.middleware'
 import { validate } from '@/shared/middlewares/validate.middleware'
 import type { AuthEnv } from '@/shared/types/auth.type'
 import { success } from '@/shared/utils/response'
+import { createChatSSE } from '@/shared/utils/sse'
 
 export const chatRoute = new Hono<AuthEnv>()
   .use('*', authenticate)
@@ -69,6 +73,22 @@ export const chatRoute = new Hono<AuthEnv>()
     }
   )
 
+  .post(
+    '/:id/messages/stream',
+    validate('param', idSchema),
+    validate('json', sendMessageSchema),
+    async (c) => {
+      const userId = c.get('user').id
+      const { id } = c.req.valid('param')
+      const { message } = c.req.valid('json')
+      assertAgentDevelopment()
+      await chatService.findById(userId, id)
+      return createChatSSE(c, options =>
+        chatService.sendMessage(userId, id, message, options)
+      )
+    }
+  )
+
   .get('/:id/interactions/pending', validate('param', idSchema), async (c) => {
     const { id } = c.req.valid('param')
     const pending = await chatService.getPendingInteraction(c.get('user').id, id)
@@ -88,5 +108,21 @@ export const chatRoute = new Hono<AuthEnv>()
         c.req.valid('json')
       )
       return c.json(success(outcome))
+    }
+  )
+
+  .post(
+    '/:id/interactions/:interactionId/stream',
+    validate('param', chatInteractionParamsSchema),
+    validate('json', answerInteractionSchema),
+    async (c) => {
+      const userId = c.get('user').id
+      const { id, interactionId } = c.req.valid('param')
+      const input = c.req.valid('json')
+      assertAgentDevelopment()
+      await chatService.findById(userId, id)
+      return createChatSSE(c, options =>
+        chatService.answerInteraction(userId, id, interactionId, input, options)
+      )
     }
   )

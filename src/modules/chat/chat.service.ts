@@ -7,6 +7,7 @@ import {
 } from '@/ai/guardrails'
 import { agentService, withChatLock } from '@/ai/runtime/agent.service'
 import { agentResponseSchema } from '@/ai/schemas/response.schema'
+import type { RunOptions } from '@/ai/streaming/stream.types'
 import { env } from '@/config/env'
 import { loadChatMemory, purgeChatMemory } from '@/lib/memory'
 import { prisma } from '@/lib/prisma'
@@ -47,9 +48,22 @@ type HistoryItem = {
   content: string
 }
 
-const assertAgentDevelopment = () => {
+export const assertAgentDevelopment = () => {
   if (env.NODE_ENV === 'production') {
     throw new AppError('Agent is not ready for clinical use', 503)
+  }
+}
+
+async function touchChatUpdatedAt(userId: string, chatId: string) {
+  try {
+    await prisma.chat.updateMany({
+      where: { id: chatId, userId },
+      data: { updatedAt: new Date() },
+    })
+  } catch (error) {
+    console.warn('[Chat Timestamp Update Failed]', {
+      name: error instanceof Error ? error.name : 'UnknownError',
+    })
   }
 }
 
@@ -225,14 +239,16 @@ export const chatService = {
     return projectHistory(messages)
   },
 
-  async sendMessage(userId: string, chatId: string, message: string) {
+  async sendMessage(
+    userId: string,
+    chatId: string,
+    message: string,
+    options: RunOptions = {},
+  ) {
     assertAgentDevelopment()
-    const result = await agentService.generate(userId, chatId, message)
+    const result = await agentService.generate(userId, chatId, message, options)
 
-    await prisma.chat.updateMany({
-      where: { id: chatId, userId },
-      data: { updatedAt: new Date() },
-    })
+    await touchChatUpdatedAt(userId, chatId)
 
     return result
   },
@@ -278,14 +294,18 @@ export const chatService = {
     chatId: string,
     interactionId: string,
     input: AnswerInteractionInput,
+    options: RunOptions = {},
   ) {
     assertAgentDevelopment()
-    const result = await agentService.resume(userId, chatId, interactionId, input)
+    const result = await agentService.resume(
+      userId,
+      chatId,
+      interactionId,
+      input,
+      options,
+    )
 
-    await prisma.chat.updateMany({
-      where: { id: chatId, userId },
-      data: { updatedAt: new Date() },
-    })
+    await touchChatUpdatedAt(userId, chatId)
 
     return result
   },
