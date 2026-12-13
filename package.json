@@ -11,8 +11,16 @@
     "db:studio": "bunx --bun prisma studio",
     "knowledge:ingest": "bun run scripts/ingest.ts",
     "knowledge:search": "bun run scripts/search.ts",
-    "eval": "bun evals/index.ts smoke",
-    "eval:full": "bun evals/index.ts full"
+    "eval": "bun --env-file=.env --env-file=.env.eval evals/index.ts smoke",
+    "eval:full": "bun --env-file=.env --env-file=.env.eval evals/index.ts full",
+    "eval:faithfulness": "bun --env-file=.env --env-file=.env.eval evals/index.ts full faithfulness",
+    "eval:relevancy": "bun --env-file=.env --env-file=.env.eval evals/index.ts full answer_relevancy",
+    "eval:tool": "bun --env-file=.env --env-file=.env.eval evals/index.ts full tool_called",
+    "eval:exact-match": "bun --env-file=.env --env-file=.env.eval evals/index.ts full exact_match",
+    "eval:smoke:faithfulness": "bun --env-file=.env --env-file=.env.eval evals/index.ts smoke faithfulness",
+    "eval:smoke:relevancy": "bun --env-file=.env --env-file=.env.eval evals/index.ts smoke answer_relevancy",
+    "eval:smoke:tool": "bun --env-file=.env --env-file=.env.eval evals/index.ts smoke tool_called",
+    "eval:smoke:exact-match": "bun --env-file=.env --env-file=.env.eval evals/index.ts smoke exact_match"
   },
   "dependencies": {
     "@anvia/core": "^1.27.1",

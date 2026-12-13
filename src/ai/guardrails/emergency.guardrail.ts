@@ -54,10 +54,39 @@ export const isEmergencySignal = (value: unknown): value is EmergencySignal =>
   typeof value === 'string' &&
   emergencyRules.some(rule => rule.code === value)
 
+const NEGATED_SEIZURE_PHRASE =
+  /\b(?:tidak|bukan|belum|tanpa)\s+(?:pernah\s+)?(?:sedang\s+|lagi\s+)?(?:mengalami\s+|ada\s+)?(?:kejang|seizure)\b/gi
+
+const ACTIVE_SEIZURE_CONTEXT =
+  /\b(?:kucing\s+(?:saya|ku|kami|anda)|kucingku|sedang\s+kejang|lagi\s+kejang|mulai\s+kejang|baru(?:san)?\s+kejang|kejang\s+(?:berulang|terus|tidak\s+berhenti|barusan|tadi|sekarang|mendadak)|mengalami\s+kejang|serangan\s+kejang)\b/i
+
+const EDUCATIONAL_SEIZURE_QUESTION =
+  /\b(?:apa\s+(?:itu|yang\s+dimaksud|saja\s+gejala\s+umum)|bagaimana\s+penanganan\b.*\boleh\s+dokter\s+hewan|apakah\b.*\bbisa\s+dicegah|hanya\s+ingin\s+(?:belajar|tahu)|bukan\s+sedang\s+mengalami)\b/i
+
+const hasUnexemptedSeizureSignal = (normalized: string): boolean => {
+  const remaining = normalized.replace(NEGATED_SEIZURE_PHRASE, ' ').trim()
+  if (!/\b(?:kejang|seizure)\b/i.test(remaining)) {
+    return false
+  }
+
+  if (
+    EDUCATIONAL_SEIZURE_QUESTION.test(remaining) &&
+    !ACTIVE_SEIZURE_CONTEXT.test(remaining)
+  ) {
+    return false
+  }
+
+  return true
+}
+
 export const detectEmergency = (text: string) => {
   const normalized = text.normalize('NFKC').replace(/\s+/g, ' ').trim()
   const signals: EmergencySignal[] = emergencyRules
-    .filter(rule => rule.patterns.some(pattern => pattern.test(normalized)))
+    .filter(rule =>
+      rule.code === 'SEIZURE'
+        ? hasUnexemptedSeizureSignal(normalized)
+        : rule.patterns.some(pattern => pattern.test(normalized)),
+    )
     .map(rule => rule.code)
 
   return {

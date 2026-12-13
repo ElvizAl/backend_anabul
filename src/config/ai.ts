@@ -8,6 +8,12 @@ export const aiConfig = {
 
     maxTokens: 2000,
 
+    temperature: 0.1,
+
+    retries: {
+      maxAttempts: 3,
+    },
+
     toolConcurrency: 1,
 
     timeoutMs: 90_000,

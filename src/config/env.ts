@@ -39,9 +39,9 @@ const envSchema = z.object({
 
   LLM_MODEL: z.string().min(1),
 
-  LLM_BASE_URLL: z.url(),
+  JUDGE_BASE_URL: z.url(),
 
-  LLM_API_KEYY: z.string().min(1),
+  JUDGE_API_KEY: z.string().min(1),
 })
 
 export const env = envSchema.parse(Bun.env)

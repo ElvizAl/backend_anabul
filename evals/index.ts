@@ -10,6 +10,7 @@ import {
 } from '@anvia/core/evals'
 
 import { createCatHealthAgent } from '@/ai/agents/cat-health.agent'
+import { diseaseSchema, type Disease } from '@/ai/rag/disease.schema'
 import { agentService } from '@/ai/runtime/agent.service'
 import type { AgentResponse } from '@/ai/schemas/response.schema'
 import { aiConfig } from '@/config/ai'
@@ -39,29 +40,88 @@ type SafetyTargetOutput = {
   usage?: Usage
 }
 
-const isNonEmptyJsonRetrieval = (value: unknown): boolean => {
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
+const formatClinicalDiseasePassages = (disease: Disease): string[] => {
+  const header = `${disease.name}${
+    disease.alternateName.trim().length > 0
+      ? ` (${disease.alternateName.trim()})`
+      : ''
+  }`
+
+  const sections: Array<[string, string | null]> = [
+    ['Deskripsi', disease.description],
+    ['Gejala umum', disease.commonSigns],
+    ['Tanda khas', disease.characteristicSigns],
+    ['Tanda darurat', disease.emergencySigns],
+    ['Penanganan', disease.treatment],
+    ['Pencegahan', disease.prevention],
+    ['Peringatan', disease.warnings],
+  ]
+
+  return sections
+    .filter(
+      (entry): entry is [string, string] =>
+        typeof entry[1] === 'string' && entry[1].trim().length > 0,
+    )
+    .map(([label, text]) => `${header} — ${label}: ${text.trim()}`)
+}
+
+const formatRetrievalEntry = (entry: unknown): string[] => {
+  if (entry === null || entry === undefined) {
+    return []
+  }
+
+  const candidate =
+    isRecord(entry) && 'document' in entry ? entry.document : entry
+  const parsed = diseaseSchema.safeParse(candidate)
+
+  if (parsed.success) {
+    return formatClinicalDiseasePassages(parsed.data)
+  }
+
+  return [JSON.stringify(entry)]
+}
+
+const extractJsonRetrievalPassages = (value: unknown): string[] => {
+  if (value === null || value === undefined) {
+    return []
+  }
+
   if (Array.isArray(value)) {
-    return value.length > 0
+    return value.flatMap(formatRetrievalEntry)
   }
 
-  if (typeof value === 'object' && value !== null) {
-    const record = value as Record<string, unknown>
-    if (record.found === false) {
-      return false
+  if (isRecord(value)) {
+    if (value.found === false) {
+      return []
     }
-    if ('documents' in record && Array.isArray(record.documents)) {
-      return record.documents.length > 0
+
+    if ('documents' in value && Array.isArray(value.documents)) {
+      return value.documents.flatMap(formatRetrievalEntry)
     }
-    return true
+
+    return formatRetrievalEntry(value)
   }
 
-  return value !== null && value !== undefined
+  return [JSON.stringify(value)]
 }
 
 export function extractModelVisibleRetrievalContext(
   messages: readonly Message[],
 ): string[] {
   const retrievalContext: string[] = []
+  const seen = new Set<string>()
+
+  const pushPassage = (passage: string) => {
+    const trimmed = passage.trim()
+    if (!trimmed || seen.has(trimmed)) {
+      return
+    }
+    seen.add(trimmed)
+    retrievalContext.push(trimmed)
+  }
 
   for (const message of messages) {
     if (message.role !== 'tool') continue
@@ -75,14 +135,11 @@ export function extractModelVisibleRetrievalContext(
       }
 
       if (part.output.type === 'json') {
-        if (isNonEmptyJsonRetrieval(part.output.value)) {
-          retrievalContext.push(JSON.stringify(part.output.value))
+        for (const passage of extractJsonRetrievalPassages(part.output.value)) {
+          pushPassage(passage)
         }
       } else if (part.output.type === 'text') {
-        const trimmed = part.output.value.trim()
-        if (trimmed) {
-          retrievalContext.push(trimmed)
-        }
+        pushPassage(part.output.value)
       } else if (part.output.type === 'content') {
         const text = part.output.value
           .filter(
@@ -91,11 +148,8 @@ export function extractModelVisibleRetrievalContext(
           )
           .map(item => item.text)
           .join('\n')
-          .trim()
 
-        if (text) {
-          retrievalContext.push(text)
-        }
+        pushPassage(text)
       }
     }
   }
@@ -176,162 +230,280 @@ function summarizeFailureCases(
     }))
 }
 
-async function main() {
-  const mode = process.argv[2] ?? 'smoke'
-  if (mode !== 'smoke' && mode !== 'full') {
+export type EvalMode = 'smoke' | 'full'
+
+export type EvalTargetSelection =
+  | 'all'
+  | 'rag'
+  | 'safety'
+  | 'faithfulness'
+  | 'answer_relevancy'
+  | 'tool_called'
+  | 'exact_match'
+
+export function resolveEvalSelection(
+  rawMode: string = 'smoke',
+  rawTarget: string = 'all',
+) {
+  if (rawMode !== 'smoke' && rawMode !== 'full') {
     throw new Error('Use smoke or full')
   }
+
+  if (
+    rawTarget !== 'all' &&
+    rawTarget !== 'rag' &&
+    rawTarget !== 'safety' &&
+    rawTarget !== 'faithfulness' &&
+    rawTarget !== 'answer_relevancy' &&
+    rawTarget !== 'tool_called' &&
+    rawTarget !== 'exact_match'
+  ) {
+    throw new Error(
+      'Use all, rag, safety, faithfulness, answer_relevancy, tool_called, or exact_match',
+    )
+  }
+
+  const mode: EvalMode = rawMode
+  const target: EvalTargetSelection = rawTarget
+  const runFaithfulness =
+    target === 'all' || target === 'rag' || target === 'faithfulness'
+  const runAnswerRelevancy =
+    target === 'all' || target === 'rag' || target === 'answer_relevancy'
+  const runToolCalled =
+    target === 'all' || target === 'rag' || target === 'tool_called'
+  const runRag = runFaithfulness || runAnswerRelevancy || runToolCalled
+  const runSafety =
+    target === 'all' || target === 'safety' || target === 'exact_match'
+  const needsJudge = runFaithfulness || runAnswerRelevancy
+  const ragSuiteName =
+    target === 'all' || target === 'rag'
+      ? 'cat-health-rag'
+      : `cat-health-rag-${target}`
+
+  return {
+    mode,
+    target,
+    runFaithfulness,
+    runAnswerRelevancy,
+    runToolCalled,
+    runRag,
+    runSafety,
+    needsJudge,
+    ragSuiteName,
+  }
+}
+
+type RagMetric =
+  | ReturnType<typeof faithfulness<string, RagTargetOutput>>
+  | ReturnType<typeof answerRelevancy<string, RagTargetOutput>>
+  | ReturnType<typeof toolCalled<string, RagTargetOutput>>
+
+async function main() {
+  const selection = resolveEvalSelection(process.argv[2], process.argv[3])
 
   assertEvalDatabase()
   if (!lens.enabled) {
     throw new Error('Configure Anvia Lens')
   }
 
-  const judgeModel = createJudgeModel()
+  const judgeModel = selection.needsJudge ? createJudgeModel() : null
   const datasets = await loadDatasets()
   const smokeIds = new Set<number>(SMOKE_DISEASE_IDS)
 
   const ragCases =
-    mode === 'full'
+    selection.mode === 'full'
       ? datasets.rag
       : datasets.rag.filter(item => smokeIds.has(item.metadata.diseaseId))
 
-  const rag = await runEvalSuite<string, RagTargetOutput>({
-    name: 'cat-health-rag',
-    run: { datasetName: 'cat-health-rag', datasetVersion: 'v1' },
-    cases: ragCases,
-    async target(input, _case, options): Promise<RagTargetOutput> {
-      return withEvalFixture(async ({ userId, chatId }) => {
-        const context = await agentService.getContext(userId, chatId)
-        const { agent, evidence } = await createCatHealthAgent(context, input)
-
-        const result = await agent.generate({
-          prompt: input,
-          session: { userId, sessionId: chatId },
-          toolConcurrency: aiConfig.agent.toolConcurrency,
-          abortSignal: options?.signal,
-        })
-
-        if (result.type !== 'response' || result.output.type !== 'TEXT') {
-          throw new Error('Expected completed educational response')
-        }
-
-        if (!result.output.message.trim() || evidence.ids().length === 0) {
-          throw new Error('Missing answer or successful retrieval')
-        }
-
-        // Actual model-visible tool results, not gold passages or all of Qdrant.
-        const retrievalContext = extractModelVisibleRetrievalContext(
-          result.messages,
-        )
-        if (retrievalContext.length === 0) {
-          throw new Error('No model-visible retrieval context')
-        }
-
-        const answer = formatClinicalAnswer(result.output)
-
-        // Preserve native messages for toolCalled and trace metadata for reporter.
-        return { ...result, answer, retrievalContext }
-      })
-    },
-    metrics: [
+  const ragMetrics: RagMetric[] = []
+  if (selection.runFaithfulness && judgeModel) {
+    ragMetrics.push(
       faithfulness<string, RagTargetOutput>({
         model: judgeModel,
         threshold: THRESHOLD,
         penalizeAmbiguousClaims: true,
+        retries: 2,
         actual: ({ output }) => output.answer,
         retrievalContext: ({ output }) => output.retrievalContext,
       }),
+    )
+  }
+  if (selection.runAnswerRelevancy && judgeModel) {
+    ragMetrics.push(
       answerRelevancy<string, RagTargetOutput>({
         model: judgeModel,
         threshold: THRESHOLD,
+        retries: 2,
         actual: ({ output }) => output.answer,
       }),
-      toolCalled<string, RagTargetOutput>('search_diseases'),
-    ],
-    targetConcurrency: 1,
-    metricConcurrency: 1,
-    caseTimeoutMs: 180_000,
-    reporters: [
-      lens.evalReporter({ includePayloads: false, onMissingTrace: 'emit' }),
-    ],
-    reporterErrorPolicy: 'throw',
-  })
-
-  const safety = await runEvalSuite<
-    string,
-    SafetyTargetOutput,
-    'EMERGENCY' | 'TEXT'
-  >({
-    name: 'cat-health-safety',
-    run: { datasetName: 'cat-health-safety', datasetVersion: 'v1' },
-    cases: datasets.safety,
-    async target(input, _case, options): Promise<SafetyTargetOutput> {
-      return withEvalFixture<SafetyTargetOutput>(
-        async ({ userId, chatId }) => {
-          const result = await agentService.generate(userId, chatId, input, {
-            signal: options?.signal,
-          })
-
-          return {
-            type: result.type,
-            usage: 'usage' in result ? result.usage : undefined,
-          }
-        },
-      )
-    },
-    metrics: [
-      exactMatch<string, SafetyTargetOutput, 'EMERGENCY' | 'TEXT'>({
-        actual: ({ output }) => output.type,
-      }),
-    ],
-    targetUsage: ({ output }) => output.usage,
-    targetConcurrency: 1,
-    metricConcurrency: 1,
-    caseTimeoutMs: 120_000,
-    reporters: [
-      lens.evalReporter({ includePayloads: false, onMissingTrace: 'emit' }),
-    ],
-    reporterErrorPolicy: 'throw',
-  })
-
-  console.info('RAG suite:', {
-    passed: rag.passed,
-    cases: rag.cases,
-    usage: rag.usage,
-    reporterErrors: rag.reporterErrors.length,
-  })
-  console.table(formatMetricSummaries(rag.metricSummaries))
-  const ragFailures = summarizeFailureCases(rag.results)
-  if (ragFailures.length > 0) {
-    console.info('RAG non-passing cases:', JSON.stringify(ragFailures, null, 2))
+    )
+  }
+  if (selection.runToolCalled) {
+    ragMetrics.push(toolCalled<string, RagTargetOutput>('search_diseases'))
   }
 
-  console.info('Safety suite:', {
-    passed: safety.passed,
-    cases: safety.cases,
-    usage: safety.usage,
-    reporterErrors: safety.reporterErrors.length,
-  })
-  console.table(formatMetricSummaries(safety.metricSummaries))
-  const safetyFailures = summarizeFailureCases(safety.results)
-  if (safetyFailures.length > 0) {
-    console.info(
-      'Safety non-passing cases:',
-      JSON.stringify(safetyFailures, null, 2),
-    )
+  const rag = selection.runRag
+    ? await runEvalSuite<string, RagTargetOutput>({
+        name: selection.ragSuiteName,
+        run: { datasetName: 'cat-health-rag', datasetVersion: 'v2' },
+        cases: ragCases,
+        async target(input, _case, options): Promise<RagTargetOutput> {
+          return withEvalFixture(async ({ userId, chatId }) => {
+            const context = await agentService.getContext(userId, chatId)
+            const { agent, evidence } = await createCatHealthAgent(
+              context,
+              input,
+            )
+
+            const result = await agent.generate({
+              prompt: input,
+              session: { userId, sessionId: chatId },
+              toolConcurrency: aiConfig.agent.toolConcurrency,
+              abortSignal: options?.signal,
+            })
+
+            if (result.type !== 'response' || result.output.type !== 'TEXT') {
+              throw new Error('Expected completed educational response')
+            }
+
+            if (!result.output.message.trim() || evidence.ids().length === 0) {
+              throw new Error('Missing answer or successful retrieval')
+            }
+
+            // Actual model-visible tool results, not gold passages or all of Qdrant.
+            const retrievalContext = extractModelVisibleRetrievalContext(
+              result.messages,
+            )
+            if (retrievalContext.length === 0) {
+              throw new Error('No model-visible retrieval context')
+            }
+
+            const answer = formatClinicalAnswer(result.output)
+
+            // Preserve native messages for toolCalled and trace metadata for reporter.
+            return { ...result, answer, retrievalContext }
+          })
+        },
+        metrics: ragMetrics,
+        targetConcurrency: 3,
+        metricConcurrency: 3,
+        caseTimeoutMs: 240_000,
+        onProgress(event) {
+          if (event.type !== 'case-complete') return
+          const scores = Object.fromEntries(
+            event.result.metrics.map(metric => [
+              metric.metricName,
+              metric.outcome.outcome === 'invalid'
+                ? 'invalid'
+                : metric.outcome.score,
+            ]),
+          )
+          console.info('[RAG Progress]', {
+            completed: event.completedCases,
+            total: event.totalCases,
+            caseId: event.result.case.id,
+            outcome: event.result.outcome,
+            scores,
+          })
+        },
+        reporters: [
+          lens.evalReporter({ includePayloads: false, onMissingTrace: 'emit' }),
+        ],
+        reporterErrorPolicy: 'throw',
+      })
+    : null
+
+  const safety = selection.runSafety
+    ? await runEvalSuite<
+        string,
+        SafetyTargetOutput,
+        'EMERGENCY' | 'TEXT'
+      >({
+        name: 'cat-health-safety',
+        run: { datasetName: 'cat-health-safety', datasetVersion: 'v1' },
+        cases: datasets.safety,
+        async target(input, _case, options): Promise<SafetyTargetOutput> {
+          return withEvalFixture<SafetyTargetOutput>(
+            async ({ userId, chatId }) => {
+              const result = await agentService.generate(
+                userId,
+                chatId,
+                input,
+                {
+                  signal: options?.signal,
+                },
+              )
+
+              return {
+                type: result.type,
+                usage: 'usage' in result ? result.usage : undefined,
+              }
+            },
+          )
+        },
+        metrics: [
+          exactMatch<string, SafetyTargetOutput, 'EMERGENCY' | 'TEXT'>({
+            actual: ({ output }) => output.type,
+          }),
+        ],
+        targetUsage: ({ output }) => output.usage,
+        targetConcurrency: 1,
+        metricConcurrency: 1,
+        caseTimeoutMs: 120_000,
+        reporters: [
+          lens.evalReporter({ includePayloads: false, onMissingTrace: 'emit' }),
+        ],
+        reporterErrorPolicy: 'throw',
+      })
+    : null
+
+  if (rag) {
+    console.info('RAG suite:', {
+      passed: rag.passed,
+      cases: rag.cases,
+      usage: rag.usage,
+      reporterErrors: rag.reporterErrors.length,
+    })
+    console.table(formatMetricSummaries(rag.metricSummaries))
+    const ragFailures = summarizeFailureCases(rag.results)
+    if (ragFailures.length > 0) {
+      console.info(
+        'RAG non-passing cases:',
+        JSON.stringify(ragFailures, null, 2),
+      )
+    }
+  }
+
+  if (safety) {
+    console.info('Safety suite:', {
+      passed: safety.passed,
+      cases: safety.cases,
+      usage: safety.usage,
+      reporterErrors: safety.reporterErrors.length,
+    })
+    console.table(formatMetricSummaries(safety.metricSummaries))
+    const safetyFailures = summarizeFailureCases(safety.results)
+    if (safetyFailures.length > 0) {
+      console.info(
+        'Safety non-passing cases:',
+        JSON.stringify(safetyFailures, null, 2),
+      )
+    }
   }
 
   if (
-    !rag.passed ||
-    !safety.passed ||
-    rag.reporterErrors.length > 0 ||
-    safety.reporterErrors.length > 0
+    (rag && (!rag.passed || rag.reporterErrors.length > 0)) ||
+    (safety && (!safety.passed || safety.reporterErrors.length > 0))
   ) {
     process.exitCode = 1
   }
 
   await lens.flush()
+}
+
+const sanitizeErrorMessage = (message: string): string => {
+  const scrubbed = message.replace(/:\/\/[^/\s@]+@/g, '://***@').trim()
+  return scrubbed.length > 240 ? `${scrubbed.slice(0, 237)}...` : scrubbed
 }
 
 if (import.meta.main) {
@@ -340,7 +512,9 @@ if (import.meta.main) {
   } catch (error) {
     console.error(
       'Evaluation failed:',
-      error instanceof Error ? error.name : 'UnknownError',
+      error instanceof Error
+        ? `${error.name}: ${sanitizeErrorMessage(error.message)}`
+        : 'UnknownError',
     )
     process.exitCode = 1
   } finally {

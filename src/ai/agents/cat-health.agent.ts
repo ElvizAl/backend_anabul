@@ -1,4 +1,4 @@
-import { Agent } from '@anvia/core'
+import { Agent, createMiddleware } from '@anvia/core'
 
 import type { AgentContext } from '@/ai/context/context.schema'
 import { contextService } from '@/ai/context/context.service'
@@ -14,6 +14,32 @@ import { aiConfig } from '@/config/ai'
 import { lensObserver } from '@/lib/lens'
 import { llm } from '@/lib/llm'
 import { createChatMemory } from '@/lib/memory'
+
+const PURE_GREETING_PATTERN =
+  /^(?:halo|hai|hi|hello|selamat\s+(?:pagi|siang|sore|malam)|permisi|terima\s+kasih|makasih|thanks?)[\s!.,?]*$/i
+
+const GENERAL_INTRO_GREETING_PATTERN =
+  /^(?:halo|hai|hi|hello)\b[^?]{0,80}\b(?:bertanya|tanya)\b.*\bkesehatan\s+kucing\b[^?]*$/i
+
+const SCREENING_ONBOARDING_PATTERN =
+  /\b(?:bagaimana|gimana|cara)\s+(?:memulai|mulai)\s+skrining\b/i
+
+/**
+ * Returns true when an educational-mode input should ground itself with a single
+ * search_diseases call before generating a response (skipping pure greetings and onboarding).
+ */
+export const shouldRequireEducationalSearch = (input: string): boolean => {
+  const normalized = input.normalize('NFKC').replace(/\s+/g, ' ').trim()
+  if (normalized.length === 0) {
+    return false
+  }
+
+  return !(
+    PURE_GREETING_PATTERN.test(normalized) ||
+    GENERAL_INTRO_GREETING_PATTERN.test(normalized) ||
+    SCREENING_ONBOARDING_PATTERN.test(normalized)
+  )
+}
 
 export const createCatHealthAgent = async (
   context: AgentContext,
@@ -37,6 +63,11 @@ export const createCatHealthAgent = async (
       : null,
   )
 
+  const isEducationalMode =
+    !context.catId || !context.screeningId || isTerminalScreening
+  const enforceEducationalSearch =
+    isEducationalMode && shouldRequireEducationalSearch(currentUserInput)
+
   const agent = new Agent({
     id: aiConfig.agent.id,
 
@@ -49,6 +80,10 @@ export const createCatHealthAgent = async (
     maxTurns: aiConfig.agent.maxTurns,
 
     maxTokens: aiConfig.agent.maxTokens,
+
+    temperature: aiConfig.agent.temperature,
+
+    retries: aiConfig.agent.retries,
 
     outputSchema: agentResponseSchema,
 
@@ -95,6 +130,47 @@ export const createCatHealthAgent = async (
     ),
 
     guardrails: createMedicalGuardrails(evidence),
+
+    middlewares: enforceEducationalSearch
+      ? [
+          createMiddleware({
+            onCompletionRequest({ turn, request }) {
+              if (request.tools.length === 0) {
+                return undefined
+              }
+
+              if (turn === 1 && evidence.size() === 0) {
+                const searchOnlyTools = request.tools.filter(
+                  tool => tool.name === 'search_diseases',
+                )
+                if (searchOnlyTools.length === 0) {
+                  return undefined
+                }
+
+                return {
+                  request: {
+                    ...request,
+                    tools: searchOnlyTools,
+                    toolChoice: 'required',
+                    outputSchema: undefined,
+                  },
+                }
+              }
+
+              if (evidence.size() > 0) {
+                return {
+                  request: {
+                    ...request,
+                    toolChoice: 'none',
+                  },
+                }
+              }
+
+              return undefined
+            },
+          }),
+        ]
+      : undefined,
 
     observability: {
       observers: { lens: lensObserver },

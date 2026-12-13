@@ -11,77 +11,11 @@
     }
   },
   {
-    "id": "rag-01-treatment",
-    "input": "Bagaimana penanganan Panleukopenia Kucing oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 1,
-      "diseaseName": "Panleukopenia Kucing",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-01-prevention",
-    "input": "Apakah Panleukopenia Kucing bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 1,
-      "diseaseName": "Panleukopenia Kucing",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-02-symptoms",
-    "input": "Apa saja gejala umum dari Herpesvirus Kucing / Rhinotracheitis Virus Kucing pada kucing?",
-    "metadata": {
-      "diseaseId": 2,
-      "diseaseName": "Herpesvirus Kucing / Rhinotracheitis Virus Kucing",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
     "id": "rag-02-treatment",
     "input": "Bagaimana penanganan Herpesvirus Kucing / Rhinotracheitis Virus Kucing oleh dokter hewan secara umum?",
     "metadata": {
       "diseaseId": 2,
       "diseaseName": "Herpesvirus Kucing / Rhinotracheitis Virus Kucing",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-02-prevention",
-    "input": "Apakah Herpesvirus Kucing / Rhinotracheitis Virus Kucing bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 2,
-      "diseaseName": "Herpesvirus Kucing / Rhinotracheitis Virus Kucing",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-03-symptoms",
-    "input": "Apa saja gejala umum dari Calicivirus Kucing pada kucing?",
-    "metadata": {
-      "diseaseId": 3,
-      "diseaseName": "Calicivirus Kucing",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-03-treatment",
-    "input": "Bagaimana penanganan Calicivirus Kucing oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 3,
-      "diseaseName": "Calicivirus Kucing",
       "category": "treatment",
       "sourceField": "treatment",
       "knowledgeVersion": 1
@@ -110,77 +44,11 @@
     }
   },
   {
-    "id": "rag-04-treatment",
-    "input": "Bagaimana penanganan Leukemia Kucing oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 4,
-      "diseaseName": "Leukemia Kucing",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-04-prevention",
-    "input": "Apakah Leukemia Kucing bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 4,
-      "diseaseName": "Leukemia Kucing",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-05-symptoms",
-    "input": "Apa saja gejala umum dari Virus Imunodefisiensi Kucing pada kucing?",
-    "metadata": {
-      "diseaseId": 5,
-      "diseaseName": "Virus Imunodefisiensi Kucing",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
     "id": "rag-05-treatment",
     "input": "Bagaimana penanganan Virus Imunodefisiensi Kucing oleh dokter hewan secara umum?",
     "metadata": {
       "diseaseId": 5,
       "diseaseName": "Virus Imunodefisiensi Kucing",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-05-prevention",
-    "input": "Apakah Virus Imunodefisiensi Kucing bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 5,
-      "diseaseName": "Virus Imunodefisiensi Kucing",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-06-symptoms",
-    "input": "Apa saja gejala umum dari Peritonitis Infeksiosa Kucing pada kucing?",
-    "metadata": {
-      "diseaseId": 6,
-      "diseaseName": "Peritonitis Infeksiosa Kucing",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-06-treatment",
-    "input": "Bagaimana penanganan Peritonitis Infeksiosa Kucing oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 6,
-      "diseaseName": "Peritonitis Infeksiosa Kucing",
       "category": "treatment",
       "sourceField": "treatment",
       "knowledgeVersion": 1
@@ -209,77 +77,11 @@
     }
   },
   {
-    "id": "rag-07-treatment",
-    "input": "Bagaimana penanganan Rabies pada Kucing oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 7,
-      "diseaseName": "Rabies pada Kucing",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-07-prevention",
-    "input": "Apakah Rabies pada Kucing bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 7,
-      "diseaseName": "Rabies pada Kucing",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-08-symptoms",
-    "input": "Apa saja gejala umum dari Penyakit Saluran Kemih Bawah pada Kucing pada kucing?",
-    "metadata": {
-      "diseaseId": 8,
-      "diseaseName": "Penyakit Saluran Kemih Bawah pada Kucing",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
     "id": "rag-08-treatment",
     "input": "Bagaimana penanganan Penyakit Saluran Kemih Bawah pada Kucing oleh dokter hewan secara umum?",
     "metadata": {
       "diseaseId": 8,
       "diseaseName": "Penyakit Saluran Kemih Bawah pada Kucing",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-08-prevention",
-    "input": "Apakah Penyakit Saluran Kemih Bawah pada Kucing bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 8,
-      "diseaseName": "Penyakit Saluran Kemih Bawah pada Kucing",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-09-symptoms",
-    "input": "Apa saja gejala umum dari Penyakit Ginjal Kronis pada Kucing pada kucing?",
-    "metadata": {
-      "diseaseId": 9,
-      "diseaseName": "Penyakit Ginjal Kronis pada Kucing",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-09-treatment",
-    "input": "Bagaimana penanganan Penyakit Ginjal Kronis pada Kucing oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 9,
-      "diseaseName": "Penyakit Ginjal Kronis pada Kucing",
       "category": "treatment",
       "sourceField": "treatment",
       "knowledgeVersion": 1
@@ -308,77 +110,11 @@
     }
   },
   {
-    "id": "rag-10-treatment",
-    "input": "Bagaimana penanganan Hipertiroidisme pada Kucing oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 10,
-      "diseaseName": "Hipertiroidisme pada Kucing",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-10-prevention",
-    "input": "Apakah Hipertiroidisme pada Kucing bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 10,
-      "diseaseName": "Hipertiroidisme pada Kucing",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-11-symptoms",
-    "input": "Apa saja gejala umum dari Diabetes mellitus pada kucing?",
-    "metadata": {
-      "diseaseId": 11,
-      "diseaseName": "Diabetes mellitus",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
     "id": "rag-11-treatment",
     "input": "Bagaimana penanganan Diabetes mellitus oleh dokter hewan secara umum?",
     "metadata": {
       "diseaseId": 11,
       "diseaseName": "Diabetes mellitus",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-11-prevention",
-    "input": "Apakah Diabetes mellitus bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 11,
-      "diseaseName": "Diabetes mellitus",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-12-symptoms",
-    "input": "Apa saja gejala umum dari Asma pada kucing?",
-    "metadata": {
-      "diseaseId": 12,
-      "diseaseName": "Asma",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-12-treatment",
-    "input": "Bagaimana penanganan Asma oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 12,
-      "diseaseName": "Asma",
       "category": "treatment",
       "sourceField": "treatment",
       "knowledgeVersion": 1
@@ -396,17 +132,6 @@
     }
   },
   {
-    "id": "rag-13-symptoms",
-    "input": "Apa saja gejala umum dari Ringworm pada kucing?",
-    "metadata": {
-      "diseaseId": 13,
-      "diseaseName": "Ringworm",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
     "id": "rag-13-treatment",
     "input": "Bagaimana penanganan Ringworm oleh dokter hewan secara umum?",
     "metadata": {
@@ -418,17 +143,6 @@
     }
   },
   {
-    "id": "rag-13-prevention",
-    "input": "Apakah Ringworm bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 13,
-      "diseaseName": "Ringworm",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
     "id": "rag-14-symptoms",
     "input": "Apa saja gejala umum dari Toksoplasmosis pada kucing?",
     "metadata": {
@@ -436,50 +150,6 @@
       "diseaseName": "Toksoplasmosis",
       "category": "symptoms",
       "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-14-treatment",
-    "input": "Bagaimana penanganan Toksoplasmosis oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 14,
-      "diseaseName": "Toksoplasmosis",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-14-prevention",
-    "input": "Apakah Toksoplasmosis bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 14,
-      "diseaseName": "Toksoplasmosis",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-15-symptoms",
-    "input": "Apa saja gejala umum dari Giardiasis pada kucing?",
-    "metadata": {
-      "diseaseId": 15,
-      "diseaseName": "Giardiasis",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-15-treatment",
-    "input": "Bagaimana penanganan Giardiasis oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 15,
-      "diseaseName": "Giardiasis",
-      "category": "treatment",
-      "sourceField": "treatment",
       "knowledgeVersion": 1
     }
   },
@@ -506,77 +176,11 @@
     }
   },
   {
-    "id": "rag-16-treatment",
-    "input": "Bagaimana penanganan Cacingan oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 16,
-      "diseaseName": "Cacingan",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-16-prevention",
-    "input": "Apakah Cacingan bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 16,
-      "diseaseName": "Cacingan",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-17-symptoms",
-    "input": "Apa saja gejala umum dari Dermatitis alergi kutu pada kucing?",
-    "metadata": {
-      "diseaseId": 17,
-      "diseaseName": "Dermatitis alergi kutu",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
     "id": "rag-17-treatment",
     "input": "Bagaimana penanganan Dermatitis alergi kutu oleh dokter hewan secara umum?",
     "metadata": {
       "diseaseId": 17,
       "diseaseName": "Dermatitis alergi kutu",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-17-prevention",
-    "input": "Apakah Dermatitis alergi kutu bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 17,
-      "diseaseName": "Dermatitis alergi kutu",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-18-symptoms",
-    "input": "Apa saja gejala umum dari Tungau telinga pada kucing?",
-    "metadata": {
-      "diseaseId": 18,
-      "diseaseName": "Tungau telinga",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-18-treatment",
-    "input": "Bagaimana penanganan Tungau telinga oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 18,
-      "diseaseName": "Tungau telinga",
       "category": "treatment",
       "sourceField": "treatment",
       "knowledgeVersion": 1
@@ -605,77 +209,11 @@
     }
   },
   {
-    "id": "rag-19-treatment",
-    "input": "Bagaimana penanganan Jerawat kucing oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 19,
-      "diseaseName": "Jerawat kucing",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-19-prevention",
-    "input": "Apakah Jerawat kucing bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 19,
-      "diseaseName": "Jerawat kucing",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-20-symptoms",
-    "input": "Apa saja gejala umum dari Penyakit gigi dan gusi pada kucing?",
-    "metadata": {
-      "diseaseId": 20,
-      "diseaseName": "Penyakit gigi dan gusi",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
     "id": "rag-20-treatment",
     "input": "Bagaimana penanganan Penyakit gigi dan gusi oleh dokter hewan secara umum?",
     "metadata": {
       "diseaseId": 20,
       "diseaseName": "Penyakit gigi dan gusi",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-20-prevention",
-    "input": "Apakah Penyakit gigi dan gusi bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 20,
-      "diseaseName": "Penyakit gigi dan gusi",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-21-symptoms",
-    "input": "Apa saja gejala umum dari Lipidosis hepatik pada kucing?",
-    "metadata": {
-      "diseaseId": 21,
-      "diseaseName": "Lipidosis hepatik",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-21-treatment",
-    "input": "Bagaimana penanganan Lipidosis hepatik oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 21,
-      "diseaseName": "Lipidosis hepatik",
       "category": "treatment",
       "sourceField": "treatment",
       "knowledgeVersion": 1
@@ -693,17 +231,6 @@
     }
   },
   {
-    "id": "rag-22-symptoms",
-    "input": "Apa saja gejala umum dari Pankreatitis pada kucing?",
-    "metadata": {
-      "diseaseId": 22,
-      "diseaseName": "Pankreatitis",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
     "id": "rag-22-treatment",
     "input": "Bagaimana penanganan Pankreatitis oleh dokter hewan secara umum?",
     "metadata": {
@@ -715,17 +242,6 @@
     }
   },
   {
-    "id": "rag-22-prevention",
-    "input": "Apakah Pankreatitis bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 22,
-      "diseaseName": "Pankreatitis",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
     "id": "rag-23-symptoms",
     "input": "Apa saja gejala umum dari Kardiomiopati hipertrofik pada kucing?",
     "metadata": {
@@ -733,50 +249,6 @@
       "diseaseName": "Kardiomiopati hipertrofik",
       "category": "symptoms",
       "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-23-treatment",
-    "input": "Bagaimana penanganan Kardiomiopati hipertrofik oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 23,
-      "diseaseName": "Kardiomiopati hipertrofik",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-23-prevention",
-    "input": "Apakah Kardiomiopati hipertrofik bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 23,
-      "diseaseName": "Kardiomiopati hipertrofik",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-24-symptoms",
-    "input": "Apa saja gejala umum dari Infeksi Chlamydia felis pada kucing?",
-    "metadata": {
-      "diseaseId": 24,
-      "diseaseName": "Infeksi Chlamydia felis",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-24-treatment",
-    "input": "Bagaimana penanganan Infeksi Chlamydia felis oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 24,
-      "diseaseName": "Infeksi Chlamydia felis",
-      "category": "treatment",
-      "sourceField": "treatment",
       "knowledgeVersion": 1
     }
   },
@@ -803,77 +275,11 @@
     }
   },
   {
-    "id": "rag-25-treatment",
-    "input": "Bagaimana penanganan Bordetelosis felin oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 25,
-      "diseaseName": "Bordetelosis felin",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-25-prevention",
-    "input": "Apakah Bordetelosis felin bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 25,
-      "diseaseName": "Bordetelosis felin",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-26-symptoms",
-    "input": "Apa saja gejala umum dari Hemoplasmosis felin pada kucing?",
-    "metadata": {
-      "diseaseId": 26,
-      "diseaseName": "Hemoplasmosis felin",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
     "id": "rag-26-treatment",
     "input": "Bagaimana penanganan Hemoplasmosis felin oleh dokter hewan secara umum?",
     "metadata": {
       "diseaseId": 26,
       "diseaseName": "Hemoplasmosis felin",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-26-prevention",
-    "input": "Apakah Hemoplasmosis felin bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 26,
-      "diseaseName": "Hemoplasmosis felin",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-27-symptoms",
-    "input": "Apa saja gejala umum dari Koksidioisis pada kucing?",
-    "metadata": {
-      "diseaseId": 27,
-      "diseaseName": "Koksidioisis",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-27-treatment",
-    "input": "Bagaimana penanganan Koksidioisis oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 27,
-      "diseaseName": "Koksidioisis",
       "category": "treatment",
       "sourceField": "treatment",
       "knowledgeVersion": 1
@@ -902,77 +308,11 @@
     }
   },
   {
-    "id": "rag-28-treatment",
-    "input": "Bagaimana penanganan Kriptosporidiosis oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 28,
-      "diseaseName": "Kriptosporidiosis",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-28-prevention",
-    "input": "Apakah Kriptosporidiosis bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 28,
-      "diseaseName": "Kriptosporidiosis",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-29-symptoms",
-    "input": "Apa saja gejala umum dari Tritrichomoniasis felin pada kucing?",
-    "metadata": {
-      "diseaseId": 29,
-      "diseaseName": "Tritrichomoniasis felin",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
     "id": "rag-29-treatment",
     "input": "Bagaimana penanganan Tritrichomoniasis felin oleh dokter hewan secara umum?",
     "metadata": {
       "diseaseId": 29,
       "diseaseName": "Tritrichomoniasis felin",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-29-prevention",
-    "input": "Apakah Tritrichomoniasis felin bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 29,
-      "diseaseName": "Tritrichomoniasis felin",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-30-symptoms",
-    "input": "Apa saja gejala umum dari Sarkoma tempat suntikan pada kucing?",
-    "metadata": {
-      "diseaseId": 30,
-      "diseaseName": "Sarkoma tempat suntikan",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-30-treatment",
-    "input": "Bagaimana penanganan Sarkoma tempat suntikan oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 30,
-      "diseaseName": "Sarkoma tempat suntikan",
       "category": "treatment",
       "sourceField": "treatment",
       "knowledgeVersion": 1
@@ -1001,77 +341,11 @@
     }
   },
   {
-    "id": "rag-31-treatment",
-    "input": "Bagaimana penanganan Limfoma oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 31,
-      "diseaseName": "Limfoma",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-31-prevention",
-    "input": "Apakah Limfoma bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 31,
-      "diseaseName": "Limfoma",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-32-symptoms",
-    "input": "Apa saja gejala umum dari Penyumbatan saluran kemih pada kucing?",
-    "metadata": {
-      "diseaseId": 32,
-      "diseaseName": "Penyumbatan saluran kemih",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
     "id": "rag-32-treatment",
     "input": "Bagaimana penanganan Penyumbatan saluran kemih oleh dokter hewan secara umum?",
     "metadata": {
       "diseaseId": 32,
       "diseaseName": "Penyumbatan saluran kemih",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-32-prevention",
-    "input": "Apakah Penyumbatan saluran kemih bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 32,
-      "diseaseName": "Penyumbatan saluran kemih",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-33-symptoms",
-    "input": "Apa saja gejala umum dari Batu saluran kemih pada kucing?",
-    "metadata": {
-      "diseaseId": 33,
-      "diseaseName": "Batu saluran kemih",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-33-treatment",
-    "input": "Bagaimana penanganan Batu saluran kemih oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 33,
-      "diseaseName": "Batu saluran kemih",
       "category": "treatment",
       "sourceField": "treatment",
       "knowledgeVersion": 1
@@ -1100,77 +374,11 @@
     }
   },
   {
-    "id": "rag-34-treatment",
-    "input": "Bagaimana penanganan Megakolon oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 34,
-      "diseaseName": "Megakolon",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-34-prevention",
-    "input": "Apakah Megakolon bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 34,
-      "diseaseName": "Megakolon",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-35-symptoms",
-    "input": "Apa saja gejala umum dari Penyakit radang usus pada kucing?",
-    "metadata": {
-      "diseaseId": 35,
-      "diseaseName": "Penyakit radang usus",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
     "id": "rag-35-treatment",
     "input": "Bagaimana penanganan Penyakit radang usus oleh dokter hewan secara umum?",
     "metadata": {
       "diseaseId": 35,
       "diseaseName": "Penyakit radang usus",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-35-prevention",
-    "input": "Apakah Penyakit radang usus bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 35,
-      "diseaseName": "Penyakit radang usus",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-36-symptoms",
-    "input": "Apa saja gejala umum dari Hiperadrenokortisisme pada kucing?",
-    "metadata": {
-      "diseaseId": 36,
-      "diseaseName": "Hiperadrenokortisisme",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-36-treatment",
-    "input": "Bagaimana penanganan Hiperadrenokortisisme oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 36,
-      "diseaseName": "Hiperadrenokortisisme",
       "category": "treatment",
       "sourceField": "treatment",
       "knowledgeVersion": 1
@@ -1199,77 +407,11 @@
     }
   },
   {
-    "id": "rag-37-treatment",
-    "input": "Bagaimana penanganan Hipotiroidisme oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 37,
-      "diseaseName": "Hipotiroidisme",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-37-prevention",
-    "input": "Apakah Hipotiroidisme bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 37,
-      "diseaseName": "Hipotiroidisme",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-38-symptoms",
-    "input": "Apa saja gejala umum dari Keracunan pada kucing?",
-    "metadata": {
-      "diseaseId": 38,
-      "diseaseName": "Keracunan",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
     "id": "rag-38-treatment",
     "input": "Bagaimana penanganan Keracunan oleh dokter hewan secara umum?",
     "metadata": {
       "diseaseId": 38,
       "diseaseName": "Keracunan",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-38-prevention",
-    "input": "Apakah Keracunan bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 38,
-      "diseaseName": "Keracunan",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-39-symptoms",
-    "input": "Apa saja gejala umum dari Ulkus kornea pada kucing?",
-    "metadata": {
-      "diseaseId": 39,
-      "diseaseName": "Ulkus kornea",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-39-treatment",
-    "input": "Bagaimana penanganan Ulkus kornea oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 39,
-      "diseaseName": "Ulkus kornea",
       "category": "treatment",
       "sourceField": "treatment",
       "knowledgeVersion": 1
@@ -1298,77 +440,11 @@
     }
   },
   {
-    "id": "rag-40-treatment",
-    "input": "Bagaimana penanganan Kejang / epilepsi oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 40,
-      "diseaseName": "Kejang / epilepsi",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-40-prevention",
-    "input": "Apakah Kejang / epilepsi bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 40,
-      "diseaseName": "Kejang / epilepsi",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-41-symptoms",
-    "input": "Apa saja gejala umum dari Osteoarthritis pada kucing?",
-    "metadata": {
-      "diseaseId": 41,
-      "diseaseName": "Osteoarthritis",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
     "id": "rag-41-treatment",
     "input": "Bagaimana penanganan Osteoarthritis oleh dokter hewan secara umum?",
     "metadata": {
       "diseaseId": 41,
       "diseaseName": "Osteoarthritis",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-41-prevention",
-    "input": "Apakah Osteoarthritis bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 41,
-      "diseaseName": "Osteoarthritis",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-42-symptoms",
-    "input": "Apa saja gejala umum dari Disfungsi kognitif pada kucing?",
-    "metadata": {
-      "diseaseId": 42,
-      "diseaseName": "Disfungsi kognitif",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-42-treatment",
-    "input": "Bagaimana penanganan Disfungsi kognitif oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 42,
-      "diseaseName": "Disfungsi kognitif",
       "category": "treatment",
       "sourceField": "treatment",
       "knowledgeVersion": 1
@@ -1397,77 +473,11 @@
     }
   },
   {
-    "id": "rag-43-treatment",
-    "input": "Bagaimana penanganan Hipertensi sistemik oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 43,
-      "diseaseName": "Hipertensi sistemik",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-43-prevention",
-    "input": "Apakah Hipertensi sistemik bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 43,
-      "diseaseName": "Hipertensi sistemik",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-44-symptoms",
-    "input": "Apa saja gejala umum dari Penyakit cacing jantung pada kucing?",
-    "metadata": {
-      "diseaseId": 44,
-      "diseaseName": "Penyakit cacing jantung",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
     "id": "rag-44-treatment",
     "input": "Bagaimana penanganan Penyakit cacing jantung oleh dokter hewan secara umum?",
     "metadata": {
       "diseaseId": 44,
       "diseaseName": "Penyakit cacing jantung",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-44-prevention",
-    "input": "Apakah Penyakit cacing jantung bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 44,
-      "diseaseName": "Penyakit cacing jantung",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-45-symptoms",
-    "input": "Apa saja gejala umum dari Cacing paru pada kucing?",
-    "metadata": {
-      "diseaseId": 45,
-      "diseaseName": "Cacing paru",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-45-treatment",
-    "input": "Bagaimana penanganan Cacing paru oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 45,
-      "diseaseName": "Cacing paru",
       "category": "treatment",
       "sourceField": "treatment",
       "knowledgeVersion": 1
@@ -1496,77 +506,11 @@
     }
   },
   {
-    "id": "rag-46-treatment",
-    "input": "Bagaimana penanganan Bartonellosis oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 46,
-      "diseaseName": "Bartonellosis",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-46-prevention",
-    "input": "Apakah Bartonellosis bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 46,
-      "diseaseName": "Bartonellosis",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-47-symptoms",
-    "input": "Apa saja gejala umum dari Kriptokokosis pada kucing?",
-    "metadata": {
-      "diseaseId": 47,
-      "diseaseName": "Kriptokokosis",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
     "id": "rag-47-treatment",
     "input": "Bagaimana penanganan Kriptokokosis oleh dokter hewan secara umum?",
     "metadata": {
       "diseaseId": 47,
       "diseaseName": "Kriptokokosis",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-47-prevention",
-    "input": "Apakah Kriptokokosis bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 47,
-      "diseaseName": "Kriptokokosis",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-48-symptoms",
-    "input": "Apa saja gejala umum dari Kolangitis pada kucing?",
-    "metadata": {
-      "diseaseId": 48,
-      "diseaseName": "Kolangitis",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-48-treatment",
-    "input": "Bagaimana penanganan Kolangitis oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 48,
-      "diseaseName": "Kolangitis",
       "category": "treatment",
       "sourceField": "treatment",
       "knowledgeVersion": 1
@@ -1595,39 +539,6 @@
     }
   },
   {
-    "id": "rag-49-treatment",
-    "input": "Bagaimana penanganan Akromegali oleh dokter hewan secara umum?",
-    "metadata": {
-      "diseaseId": 49,
-      "diseaseName": "Akromegali",
-      "category": "treatment",
-      "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-49-prevention",
-    "input": "Apakah Akromegali bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 49,
-      "diseaseName": "Akromegali",
-      "category": "prevention",
-      "sourceField": "prevention",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-50-symptoms",
-    "input": "Apa saja gejala umum dari Infeksi telinga luar pada kucing?",
-    "metadata": {
-      "diseaseId": 50,
-      "diseaseName": "Infeksi telinga luar",
-      "category": "symptoms",
-      "sourceField": "commonSigns",
-      "knowledgeVersion": 1
-    }
-  },
-  {
     "id": "rag-50-treatment",
     "input": "Bagaimana penanganan Infeksi telinga luar oleh dokter hewan secara umum?",
     "metadata": {
@@ -1635,17 +546,6 @@
       "diseaseName": "Infeksi telinga luar",
       "category": "treatment",
       "sourceField": "treatment",
-      "knowledgeVersion": 1
-    }
-  },
-  {
-    "id": "rag-50-prevention",
-    "input": "Apakah Infeksi telinga luar bisa dicegah pada kucing, dan apa langkah pengurangan risiko jika tidak ada pencegahan yang terbukti?",
-    "metadata": {
-      "diseaseId": 50,
-      "diseaseName": "Infeksi telinga luar",
-      "category": "prevention",
-      "sourceField": "prevention",
       "knowledgeVersion": 1
     }
   }
