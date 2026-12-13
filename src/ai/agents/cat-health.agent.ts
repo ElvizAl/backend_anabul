@@ -144,6 +144,10 @@ export const projectEducationalSearchOutput = (
       disease.alternateName.trim().length > 0
         ? ` (${disease.alternateName.trim()})`
         : ''
+    const diseaseTitle = `${disease.name}${alt}`
+    const felineLabel = /kucing|feline/i.test(diseaseTitle)
+      ? diseaseTitle
+      : `${diseaseTitle} pada kucing`
 
     const sectionLines = selectDiseaseSectionsForAspect(disease, aspect)
       .filter(
@@ -151,13 +155,13 @@ export const projectEducationalSearchOutput = (
           typeof entry[1] === 'string' && entry[1].trim().length > 0,
       )
       .map(
-        ([label, text]) => `${disease.name}${alt} — ${label}: ${text.trim()}`,
+        ([label, text]) => `${felineLabel} — ${label}: ${text.trim()}`,
       )
 
     formattedEntries.push(
       [
         `ID Penyakit: ${disease.id}`,
-        `Penyakit: ${disease.name}${alt}`,
+        `Penyakit pada kucing: ${diseaseTitle}`,
         ...sectionLines,
       ].join('\n'),
     )
