@@ -1,41 +1,42 @@
-import { Agent } from '@anvia/core';
+import { Agent } from '@anvia/core'
 
-import { aiConfig } from '@/config/ai';
-
-import { llm } from '@/lib/llm';
-
-import { createChatMemory } from '@/lib/memory';
-
-import type {
-  AgentContext,
-} from '@/ai/context/context.schema';
-
+import type { AgentContext } from '@/ai/context/context.schema'
+import { contextService } from '@/ai/context/context.service'
 import {
-  contextService,
-} from '@/ai/context/context.service';
-
-import {
-  CAT_HEALTH_INSTRUCTIONS,
-} from '@/ai/prompts/cat-health.prompt';
-
-import {
-  agentResponseSchema,
-} from '@/ai/schemas/response.schema';
-
-import {
-  createCatHealthTools,
-} from '@/ai/tools';
+  createEvidenceLedger,
+  createEvidenceStore,
+  createMedicalGuardrails,
+} from '@/ai/guardrails'
+import { CAT_HEALTH_INSTRUCTIONS } from '@/ai/prompts/cat-health.prompt'
+import { agentResponseSchema } from '@/ai/schemas/response.schema'
+import { createCatHealthTools } from '@/ai/tools'
+import { aiConfig } from '@/config/ai'
+import { llm } from '@/lib/llm'
+import { createChatMemory } from '@/lib/memory'
 
 export const createCatHealthAgent = async (
   context: AgentContext,
+  currentUserInput: string,
 ) => {
   const screening = context.screeningId
     ? await contextService.get(context)
-    : null;
+    : null
 
-  let retrievalVersion: number | null = null;
+  const isTerminalScreening =
+    screening !== null &&
+    (screening.status === 'COMPLETED' ||
+      screening.status === 'EMERGENCY' ||
+      screening.status === 'CANCELLED')
 
-  return new Agent({
+  const evidence = createEvidenceLedger()
+
+  const store = createEvidenceStore(evidence, async () =>
+    context.screeningId
+      ? (await contextService.get(context)).contextVersion
+      : null,
+  )
+
+  const agent = new Agent({
     id: aiConfig.agent.id,
 
     name: aiConfig.agent.name,
@@ -61,77 +62,65 @@ export const createCatHealthAgent = async (
         id: 'application-context',
 
         text: JSON.stringify({
-          screeningAvailable:
-            screening !== null,
+          screeningAvailable: screening !== null,
 
-          catProfileAvailable:
-            context.catId !== null,
+          screeningStatus: screening?.status ?? null,
 
-          workingMemory:
-            screening?.workingMemory ?? null,
+          isTerminalScreening,
 
-          clarificationRounds:
-            screening?.clarificationRounds ?? 0,
+          catProfileAvailable: context.catId !== null,
 
-          maxClarificationRounds:
-            aiConfig.screening.maxClarificationRounds,
+          workingMemory: screening?.workingMemory ?? null,
 
-          contextVersion:
-            screening?.contextVersion ?? null,
+          clarificationRounds: screening?.clarificationRounds ?? 0,
 
-          retrievedContextVersion:
-            screening?.retrievedContextVersion ?? null,
+          maxClarificationRounds: aiConfig.screening.maxClarificationRounds,
+
+          contextVersion: screening?.contextVersion ?? null,
+
+          retrievedContextVersion: screening?.retrievedContextVersion ?? null,
+
+          requiresCurrentEvidence: true,
         }),
       },
     ],
 
-    tools: createCatHealthTools(context),
+    tools: createCatHealthTools(
+      context,
+      store,
+      currentUserInput,
+      evidence,
+      { isTerminalScreening },
+    ),
+
+    guardrails: createMedicalGuardrails(evidence),
 
     lifecycle: {
-      async onToolStart(event) {
-        if (
-          event.toolName === 'search_diseases' &&
-          context.screeningId
-        ) {
-          const current =
-            await contextService.get(context);
-
-          retrievalVersion =
-            current.contextVersion;
-        }
-      },
-
       async onToolFinish(event) {
         console.info('[Agent Tool]', {
           name: event.toolName,
-
           success: event.success,
-
           durationMs: event.durationMs,
-        });
+        })
 
-        if (
-          event.toolName !== 'search_diseases'
-        ) {
-          return;
+        if (event.toolName !== 'search_diseases') {
+          return
         }
-
-        const version = retrievalVersion;
-
-        retrievalVersion = null;
 
         if (
           event.success &&
-          version !== null &&
-          context.screeningId
+          context.screeningId &&
+          !isTerminalScreening &&
+          evidence.size() > 0
         ) {
-          await contextService.markRetrieved(
-            context,
-
-            version,
-          );
+          const version = evidence.getVersion()
+          if (version !== null) {
+            await contextService.markRetrieved(context, version)
+          }
         }
       },
     },
-  });
-};
+  })
+
+  return { agent, evidence }
+}

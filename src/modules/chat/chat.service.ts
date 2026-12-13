@@ -1,5 +1,10 @@
 import type { Message } from '@anvia/core'
 
+import {
+  collectPublicClinicalText,
+  containsMedicationDosage,
+  projectPublicInteraction,
+} from '@/ai/guardrails'
 import { agentService, withChatLock } from '@/ai/runtime/agent.service'
 import { agentResponseSchema } from '@/ai/schemas/response.schema'
 import { env } from '@/config/env'
@@ -9,7 +14,7 @@ import type {
   AnswerInteractionInput,
   ChatQuery,
   CreateChatInput,
-  UpdateChatInput
+  UpdateChatInput,
 } from '@/modules/chat/chat.schema'
 import { AppError } from '@/shared/errors/app.error'
 
@@ -22,18 +27,18 @@ const chatSelect = {
       id: true,
       name: true,
       breed: true,
-      gender: true
-    }
+      gender: true,
+    },
   },
   screening: {
     select: {
       id: true,
       status: true,
-      urgency: true
-    }
+      urgency: true,
+    },
   },
   createdAt: true,
-  updatedAt: true
+  updatedAt: true,
 } as const
 
 type HistoryItem = {
@@ -60,7 +65,7 @@ function extractTextContent(content: Message['content']): string {
     .trim()
 }
 
-function projectHistory(messages: Message[]) {
+export function projectHistory(messages: Message[]) {
   const visible: HistoryItem[] = []
 
   for (const [position, message] of messages.entries()) {
@@ -73,38 +78,44 @@ function projectHistory(messages: Message[]) {
       continue
     }
 
-    if (
-      message.role === 'assistant' &&
-      (content.startsWith('{') || content.startsWith('['))
-    ) {
+    if (message.role === 'assistant') {
+      // Fail closed: assistant messages must match the approved structured schema.
+      // Plain-text blocked guardrail replacements stored by Anvia are omitted.
+      let parsed: unknown
       try {
-        const parsed: unknown = JSON.parse(content)
-        const result = agentResponseSchema.safeParse(parsed)
-        if (!result.success) {
-          continue
-        }
-        content = result.data.message.trim()
+        parsed = JSON.parse(content)
       } catch {
-        if (content.startsWith('{')) {
-          continue
-        }
+        continue
       }
-    }
 
-    if (!content) {
-      continue
+      const result = agentResponseSchema.safeParse(parsed)
+      if (!result.success) {
+        continue
+      }
+
+      if (
+        (result.data.type === 'EMERGENCY' && result.data.urgency !== 'EMERGENCY') ||
+        containsMedicationDosage(collectPublicClinicalText(result.data))
+      ) {
+        continue
+      }
+
+      content = result.data.message.trim()
+      if (!content) {
+        continue
+      }
     }
 
     visible.push({
       position,
       role: message.role,
-      content
+      content,
     })
   }
 
   return {
     items: visible.slice(-100),
-    total: visible.length
+    total: visible.length,
   }
 }
 
@@ -114,7 +125,7 @@ export const chatService = {
       if (input.catId) {
         const cat = await tx.cat.findFirst({
           where: { id: input.catId, userId },
-          select: { id: true }
+          select: { id: true },
         })
 
         if (!cat) {
@@ -127,9 +138,9 @@ export const chatService = {
           userId,
           catId: input.catId,
           title: input.title ?? 'New Chat',
-          screening: input.catId ? { create: {} } : undefined
+          screening: input.catId ? { create: {} } : undefined,
         },
-        select: chatSelect
+        select: chatSelect,
       })
     })
   },
@@ -137,7 +148,7 @@ export const chatService = {
   async findAll(userId: string, { page, limit }: ChatQuery) {
     const where = {
       userId,
-      OR: [{ catId: null }, { cat: { is: { userId } } }]
+      OR: [{ catId: null }, { cat: { is: { userId } } }],
     }
 
     const [items, total] = await prisma.$transaction(
@@ -147,11 +158,11 @@ export const chatService = {
           select: chatSelect,
           orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
           skip: (page - 1) * limit,
-          take: limit
+          take: limit,
         }),
-        prisma.chat.count({ where })
+        prisma.chat.count({ where }),
       ],
-      { isolationLevel: 'RepeatableRead' }
+      { isolationLevel: 'RepeatableRead' },
     )
 
     return {
@@ -160,8 +171,8 @@ export const chatService = {
         page,
         limit,
         total,
-        totalPages: Math.ceil(total / limit)
-      }
+        totalPages: Math.ceil(total / limit),
+      },
     }
   },
 
@@ -170,9 +181,9 @@ export const chatService = {
       where: {
         id: chatId,
         userId,
-        OR: [{ catId: null }, { cat: { is: { userId } } }]
+        OR: [{ catId: null }, { cat: { is: { userId } } }],
       },
-      select: chatSelect
+      select: chatSelect,
     })
 
     if (!chat) {
@@ -186,14 +197,14 @@ export const chatService = {
     return prisma.chat.update({
       where: { id: chatId, userId },
       data: { title: input.title },
-      select: chatSelect
+      select: chatSelect,
     })
   },
 
   async delete(userId: string, chatId: string) {
     const owned = await prisma.chat.findFirst({
       where: { id: chatId, userId },
-      select: { id: true }
+      select: { id: true },
     })
 
     if (!owned) {
@@ -204,7 +215,7 @@ export const chatService = {
       prisma.$transaction(async tx => {
         await tx.chat.delete({ where: { id: chatId, userId } })
         await purgeChatMemory(tx, userId, [chatId], 'chat')
-      })
+      }),
     )
   },
 
@@ -220,7 +231,7 @@ export const chatService = {
 
     await prisma.chat.updateMany({
       where: { id: chatId, userId },
-      data: { updatedAt: new Date() }
+      data: { updatedAt: new Date() },
     })
 
     return result
@@ -234,34 +245,48 @@ export const chatService = {
         chatId,
         chat: { userId },
         status: 'PENDING',
-        expiresAt: { gt: new Date() }
+        expiresAt: { gt: new Date() },
       },
       orderBy: { createdAt: 'desc' },
       select: {
         interactionId: true,
         interaction: true,
         expiresAt: true,
-        createdAt: true
-      }
+        createdAt: true,
+      },
     })
 
-    return pending ?? null
+    if (!pending) {
+      return null
+    }
+
+    const publicInteraction = projectPublicInteraction(pending.interaction)
+    if (!publicInteraction) {
+      return null
+    }
+
+    return {
+      interactionId: pending.interactionId,
+      interaction: publicInteraction,
+      expiresAt: pending.expiresAt,
+      createdAt: pending.createdAt,
+    }
   },
 
   async answerInteraction(
     userId: string,
     chatId: string,
     interactionId: string,
-    input: AnswerInteractionInput
+    input: AnswerInteractionInput,
   ) {
     assertAgentDevelopment()
     const result = await agentService.resume(userId, chatId, interactionId, input)
 
     await prisma.chat.updateMany({
       where: { id: chatId, userId },
-      data: { updatedAt: new Date() }
+      data: { updatedAt: new Date() },
     })
 
     return result
-  }
+  },
 }

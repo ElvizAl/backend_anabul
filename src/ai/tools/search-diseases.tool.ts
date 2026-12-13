@@ -1,13 +1,13 @@
 import {
   createVectorSearchTool,
-} from '@anvia/core/vector-store';
+  type VectorStore,
+} from '@anvia/core/vector-store'
 
-import { diseaseStore } from '@/lib/qdrant';
-import { embeddingModel } from '@/lib/embedding';
+import type { Disease } from '@/ai/rag/disease.schema'
+import { ragConfig } from '@/config/rag'
+import { embeddingModel } from '@/lib/embedding'
 
-import { ragConfig } from '@/config/rag';
-
-export const searchDiseasesTool =
+export const createSearchDiseasesTool = (store: VectorStore<Disease>) =>
   createVectorSearchTool({
     name: 'search_diseases',
 
@@ -21,7 +21,9 @@ export const searchDiseasesTool =
       Include relevant cat profile information
       when available.
 
-      Refine the search query when meaningful
+      Perform fresh retrieval in the current run
+      before returning a disease-specific screening,
+      and refine the search query when meaningful
       new clinical facts emerge.
 
       Use retrieved characteristic signs
@@ -29,13 +31,16 @@ export const searchDiseasesTool =
 
       Never include unconfirmed symptoms.
 
+      Cite only disease IDs from the latest
+      successful search results in this run.
+
       Similarity scores are not probabilities
       of disease.
     `,
 
-    store: diseaseStore,
+    store,
 
     model: embeddingModel,
 
     topK: ragConfig.retrieval.maxTopK,
-  });
+  })

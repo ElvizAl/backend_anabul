@@ -11,6 +11,11 @@ import {
   type UpdateContext,
 } from '@/ai/context/context.schema';
 
+const WRITEABLE_STATUSES = [
+  'COLLECTING',
+  'ANALYZING',
+] as const;
+
 export const contextService = {
   async get(context: AgentContext) {
     if (!context.screeningId || !context.catId) {
@@ -56,6 +61,16 @@ export const contextService = {
     const patch = updateContextSchema.parse(input);
 
     const screening = await this.get(context);
+
+    if (
+      screening.status !== 'COLLECTING' &&
+      screening.status !== 'ANALYZING'
+    ) {
+      throw new AppError(
+        'Screening is not editable',
+        409,
+      );
+    }
 
     const previous = screening.workingMemory;
 
@@ -136,6 +151,10 @@ export const contextService = {
         id: screening.id,
 
         contextVersion: screening.contextVersion,
+
+        status: {
+          in: [...WRITEABLE_STATUSES],
+        },
       },
 
       data: {
@@ -175,6 +194,10 @@ export const contextService = {
         id: screening.id,
 
         contextVersion: version,
+
+        status: {
+          in: [...WRITEABLE_STATUSES],
+        },
       },
 
       data: {
