@@ -8,6 +8,7 @@ import {
   createMedicalGuardrails,
 } from '@/ai/guardrails'
 import { CAT_HEALTH_INSTRUCTIONS } from '@/ai/prompts/cat-health.prompt'
+import { diseaseSchema, type Disease } from '@/ai/rag/disease.schema'
 import { agentResponseSchema } from '@/ai/schemas/response.schema'
 import { createCatHealthTools } from '@/ai/tools'
 import { aiConfig } from '@/config/ai'
@@ -41,6 +42,134 @@ export const shouldRequireEducationalSearch = (input: string): boolean => {
   )
 }
 
+export type EducationalAspect =
+  | 'symptoms'
+  | 'treatment'
+  | 'prevention'
+  | 'general'
+
+const SYMPTOMS_ASPECT_PATTERN = /\b(?:gejala|tanda|ciri)\b/
+const TREATMENT_ASPECT_PATTERN =
+  /\b(?:penanganan|pengobatan|terapi|diobati|mengobati|perawatan)\b/
+const PREVENTION_ASPECT_PATTERN =
+  /\b(?:cegah|dicegah|pencegahan|mencegah|pengurangan\s+risiko|mengurangi\s+risiko)\b/
+
+export const detectEducationalAspect = (input: string): EducationalAspect => {
+  const normalized = input
+    .toLowerCase()
+    .normalize('NFKC')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+  const asksSymptoms = SYMPTOMS_ASPECT_PATTERN.test(normalized)
+  const asksTreatment = TREATMENT_ASPECT_PATTERN.test(normalized)
+  const asksPrevention = PREVENTION_ASPECT_PATTERN.test(normalized)
+  const matchCount = [asksSymptoms, asksTreatment, asksPrevention].filter(
+    Boolean,
+  ).length
+
+  if (matchCount !== 1) {
+    return 'general'
+  }
+
+  if (asksSymptoms) return 'symptoms'
+  if (asksTreatment) return 'treatment'
+  return 'prevention'
+}
+
+const selectDiseaseSectionsForAspect = (
+  disease: Disease,
+  aspect: EducationalAspect,
+): Array<[string, string | null]> => {
+  switch (aspect) {
+    case 'symptoms':
+      return [
+        ['Gejala umum', disease.commonSigns],
+        ['Tanda khas', disease.characteristicSigns],
+      ]
+    case 'treatment':
+      return [
+        ['Penanganan', disease.treatment],
+        ['Peringatan', disease.warnings],
+      ]
+    case 'prevention':
+      return [
+        ['Pencegahan', disease.prevention],
+        ['Peringatan', disease.warnings],
+      ]
+    case 'general':
+      return [
+        ['Deskripsi', disease.description],
+        ['Gejala umum', disease.commonSigns],
+        ['Tanda khas', disease.characteristicSigns],
+        ['Tanda darurat', disease.emergencySigns],
+        ['Penanganan', disease.treatment],
+        ['Pencegahan', disease.prevention],
+        ['Peringatan', disease.warnings],
+      ]
+  }
+}
+
+export const projectEducationalSearchOutput = (
+  rawResult: string,
+  aspect: EducationalAspect,
+): string | undefined => {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(rawResult)
+  } catch {
+    return undefined
+  }
+
+  if (!Array.isArray(parsed) || parsed.length === 0) {
+    return undefined
+  }
+
+  const formattedEntries: string[] = []
+
+  for (const item of parsed) {
+    if (typeof item !== 'object' || item === null || !('document' in item)) {
+      continue
+    }
+
+    const validDisease = diseaseSchema.safeParse(
+      (item as { document: unknown }).document,
+    )
+    if (!validDisease.success) {
+      continue
+    }
+
+    const disease = validDisease.data
+    const alt =
+      disease.alternateName.trim().length > 0
+        ? ` (${disease.alternateName.trim()})`
+        : ''
+
+    const sectionLines = selectDiseaseSectionsForAspect(disease, aspect)
+      .filter(
+        (entry): entry is [string, string] =>
+          typeof entry[1] === 'string' && entry[1].trim().length > 0,
+      )
+      .map(
+        ([label, text]) => `${disease.name}${alt} — ${label}: ${text.trim()}`,
+      )
+
+    formattedEntries.push(
+      [
+        `ID Penyakit: ${disease.id}`,
+        `Penyakit: ${disease.name}${alt}`,
+        ...sectionLines,
+      ].join('\n'),
+    )
+  }
+
+  if (formattedEntries.length === 0) {
+    return undefined
+  }
+
+  return formattedEntries.join('\n\n---\n\n')
+}
+
 export const createCatHealthAgent = async (
   context: AgentContext,
   currentUserInput: string,
@@ -67,6 +196,7 @@ export const createCatHealthAgent = async (
     !context.catId || !context.screeningId || isTerminalScreening
   const enforceEducationalSearch =
     isEducationalMode && shouldRequireEducationalSearch(currentUserInput)
+  const educationalAspect = detectEducationalAspect(currentUserInput)
 
   const agent = new Agent({
     id: aiConfig.agent.id,
@@ -167,6 +297,14 @@ export const createCatHealthAgent = async (
               }
 
               return undefined
+            },
+
+            onToolOutput({ toolName, result }) {
+              if (toolName !== 'search_diseases') {
+                return undefined
+              }
+
+              return projectEducationalSearchOutput(result, educationalAspect)
             },
           }),
         ]
