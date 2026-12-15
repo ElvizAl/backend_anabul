@@ -5,6 +5,15 @@ export const chatInteractionParamsSchema = z.object({
   interactionId: z.string().min(1).max(256)
 })
 
+export const chatJobParamsSchema = z.object({
+  id: z.uuid(),
+  jobId: z.string().trim().min(1).max(128)
+})
+
+export const chatJobStreamQuerySchema = z.object({
+  after: z.string().regex(/^\d+-\d+$/).optional()
+})
+
 export const createChatSchema = z.strictObject({
   catId: z.uuid().optional(),
   title: z.string().trim().min(1).max(100).optional()

@@ -1,8 +1,10 @@
+import { closeChatQueue } from '@/ai/queue/chat.queue'
 import app from '@/app'
 import { env } from '@/config/env'
 import { lens } from '@/lib/lens'
 import { prisma } from '@/lib/prisma'
 import { qdrant } from '@/lib/qdrant'
+import { closeRedis } from '@/lib/redis'
 import { scheduleSessionCleanup } from '@/modules/auth/session-cleanup'
 
 scheduleSessionCleanup()
@@ -14,6 +16,8 @@ const shutdown = async () => {
   shuttingDown = true
 
   await Promise.allSettled([
+    closeChatQueue(),
+    closeRedis(),
     lens.close(),
     prisma.$disconnect(),
     qdrant.close(),

@@ -1,23 +1,23 @@
 import { Hono } from 'hono'
 
+import { chatJobService } from '@/ai/queue/chat-job.service'
 import {
   answerInteractionSchema,
   chatInteractionParamsSchema,
+  chatJobParamsSchema,
+  chatJobStreamQuerySchema,
   chatQuerySchema,
   createChatSchema,
   sendMessageSchema,
   updateChatSchema
 } from '@/modules/chat/chat.schema'
-import {
-  assertAgentDevelopment,
-  chatService
-} from '@/modules/chat/chat.service'
+import { chatService } from '@/modules/chat/chat.service'
 import { idSchema } from '@/modules/user/user.schema'
 import { authenticate } from '@/shared/middlewares/authenticate.middleware'
 import { validate } from '@/shared/middlewares/validate.middleware'
 import type { AuthEnv } from '@/shared/types/auth.type'
 import { success } from '@/shared/utils/response'
-import { createChatSSE } from '@/shared/utils/sse'
+import { createChatSSE, createJobSSE } from '@/shared/utils/sse'
 
 export const chatRoute = new Hono<AuthEnv>()
   .use('*', authenticate)
@@ -68,8 +68,29 @@ export const chatRoute = new Hono<AuthEnv>()
     async (c) => {
       const { id } = c.req.valid('param')
       const { message } = c.req.valid('json')
-      const outcome = await chatService.sendMessage(c.get('user').id, id, message)
-      return c.json(success(outcome))
+      const queued = await chatJobService.enqueueMessage(c.get('user').id, id, message)
+
+      if (queued.mode === 'IMMEDIATE') {
+        return c.json(
+          success({
+            chatId: queued.chatId,
+            kind: queued.kind,
+            status: queued.status,
+            result: queued.result,
+          }),
+          200
+        )
+      }
+
+      return c.json(
+        success({
+          jobId: queued.jobId,
+          chatId: queued.chatId,
+          kind: queued.kind,
+          status: queued.status,
+        }),
+        202
+      )
     }
   )
 
@@ -81,11 +102,13 @@ export const chatRoute = new Hono<AuthEnv>()
       const userId = c.get('user').id
       const { id } = c.req.valid('param')
       const { message } = c.req.valid('json')
-      assertAgentDevelopment()
-      await chatService.findById(userId, id)
-      return createChatSSE(c, options =>
-        chatService.sendMessage(userId, id, message, options)
-      )
+      const queued = await chatJobService.enqueueMessage(userId, id, message)
+
+      if (queued.mode === 'IMMEDIATE') {
+        return createChatSSE(c, async () => queued.result)
+      }
+
+      return createJobSSE(c, { jobId: queued.jobId })
     }
   )
 
@@ -101,13 +124,36 @@ export const chatRoute = new Hono<AuthEnv>()
     validate('json', answerInteractionSchema),
     async (c) => {
       const { id, interactionId } = c.req.valid('param')
-      const outcome = await chatService.answerInteraction(
+      const queued = await chatJobService.enqueueInteraction(
         c.get('user').id,
         id,
         interactionId,
         c.req.valid('json')
       )
-      return c.json(success(outcome))
+
+      if (queued.mode === 'IMMEDIATE') {
+        return c.json(
+          success({
+            chatId: queued.chatId,
+            kind: queued.kind,
+            interactionId: queued.interactionId,
+            status: queued.status,
+            result: queued.result,
+          }),
+          200
+        )
+      }
+
+      return c.json(
+        success({
+          jobId: queued.jobId,
+          chatId: queued.chatId,
+          kind: queued.kind,
+          interactionId: queued.interactionId,
+          status: queued.status,
+        }),
+        202
+      )
     }
   )
 
@@ -119,10 +165,35 @@ export const chatRoute = new Hono<AuthEnv>()
       const userId = c.get('user').id
       const { id, interactionId } = c.req.valid('param')
       const input = c.req.valid('json')
-      assertAgentDevelopment()
-      await chatService.findById(userId, id)
-      return createChatSSE(c, options =>
-        chatService.answerInteraction(userId, id, interactionId, input, options)
+      const queued = await chatJobService.enqueueInteraction(
+        userId,
+        id,
+        interactionId,
+        input
       )
+
+      if (queued.mode === 'IMMEDIATE') {
+        return createChatSSE(c, async () => queued.result)
+      }
+
+      return createJobSSE(c, { jobId: queued.jobId })
+    }
+  )
+
+  .get('/:id/jobs/:jobId', validate('param', chatJobParamsSchema), async (c) => {
+    const { id, jobId } = c.req.valid('param')
+    const jobStatus = await chatJobService.getJobStatus(c.get('user').id, id, jobId)
+    return c.json(success(jobStatus))
+  })
+
+  .get(
+    '/:id/jobs/:jobId/stream',
+    validate('param', chatJobParamsSchema),
+    validate('query', chatJobStreamQuerySchema),
+    async (c) => {
+      const { id, jobId } = c.req.valid('param')
+      await chatJobService.assertJobAccess(c.get('user').id, id, jobId)
+      const afterId = c.req.header('last-event-id') ?? c.req.valid('query').after
+      return createJobSSE(c, { jobId, afterId })
     }
   )

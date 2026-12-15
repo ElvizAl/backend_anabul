@@ -27,28 +27,11 @@ import {
 import { consumeAgentStream } from '@/ai/streaming/stream.service'
 import type { RunOptions } from '@/ai/streaming/stream.types'
 import { aiConfig } from '@/config/ai'
+import { isChatLocked, withChatLock } from '@/lib/chat-lock'
 import { prisma } from '@/lib/prisma'
 import { AppError } from '@/shared/errors/app.error'
 
-// Prevent concurrent runs within one process.
-const activeChats = new Set<string>()
-
-export const withChatLock = async <T>(
-  chatId: string,
-  operation: () => Promise<T>,
-): Promise<T> => {
-  if (activeChats.has(chatId)) {
-    throw new AppError('Agent is already running', 409)
-  }
-
-  activeChats.add(chatId)
-
-  try {
-    return await operation()
-  } finally {
-    activeChats.delete(chatId)
-  }
-}
+export { withChatLock }
 
 const withScreeningRun = async <T>(
   context: AgentContext,
@@ -333,7 +316,7 @@ export const agentService = {
         'EMERGENCY_RULE',
       )
 
-      if (activeChats.has(chatId)) {
+      if (await isChatLocked(chatId)) {
         return {
           ...response,
           persisted: false as const,

@@ -9,6 +9,7 @@ import {
   type EvalMetricSummary,
 } from '@anvia/core/evals'
 
+import { closeChatQueue } from '@/ai/queue/chat.queue'
 import { createCatHealthAgent } from '@/ai/agents/cat-health.agent'
 import { diseaseSchema, type Disease } from '@/ai/rag/disease.schema'
 import { agentService } from '@/ai/runtime/agent.service'
@@ -18,6 +19,7 @@ import { createJudgeModel } from '@/lib/judge'
 import { lens } from '@/lib/lens'
 import { prisma } from '@/lib/prisma'
 import { qdrant } from '@/lib/qdrant'
+import { closeRedis } from '@/lib/redis'
 
 import { loadDatasets, SMOKE_DISEASE_IDS } from './dataset'
 import { assertEvalDatabase, withEvalFixture } from './fixtures'
@@ -519,6 +521,8 @@ if (import.meta.main) {
     process.exitCode = 1
   } finally {
     const cleanup = await Promise.allSettled([
+      closeChatQueue(),
+      closeRedis(),
       lens.close(),
       prisma.$disconnect(),
       qdrant.close(),

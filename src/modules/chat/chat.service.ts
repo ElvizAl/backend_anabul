@@ -5,6 +5,7 @@ import {
   containsMedicationDosage,
   projectPublicInteraction,
 } from '@/ai/guardrails'
+import { assertNoActiveChatJob } from '@/ai/queue/chat.queue'
 import { agentService, withChatLock } from '@/ai/runtime/agent.service'
 import { agentResponseSchema } from '@/ai/schemas/response.schema'
 import type { RunOptions } from '@/ai/streaming/stream.types'
@@ -54,7 +55,7 @@ export const assertAgentDevelopment = () => {
   }
 }
 
-async function touchChatUpdatedAt(userId: string, chatId: string) {
+export async function touchChatUpdatedAt(userId: string, chatId: string) {
   try {
     await prisma.chat.updateMany({
       where: { id: chatId, userId },
@@ -225,12 +226,13 @@ export const chatService = {
       throw new AppError('Chat not found', 404)
     }
 
-    await withChatLock(chatId, () =>
-      prisma.$transaction(async tx => {
+    await withChatLock(chatId, async () => {
+      await assertNoActiveChatJob(chatId)
+      await prisma.$transaction(async tx => {
         await tx.chat.delete({ where: { id: chatId, userId } })
         await purgeChatMemory(tx, userId, [chatId], 'chat')
-      }),
-    )
+      })
+    })
   },
 
   async getHistory(userId: string, chatId: string) {

@@ -79,7 +79,7 @@ export const interactionService = {
     })
   },
 
-  async claim(
+  async validatePending(
     context: AgentContext,
     interactionId: string,
     input: unknown,
@@ -146,9 +146,27 @@ export const interactionService = {
       )
     }
 
+    return {
+      id: pending.id,
+
+      continuation,
+
+      interactionRequest,
+
+      response,
+    }
+  },
+
+  async claim(
+    context: AgentContext,
+    interactionId: string,
+    input: unknown,
+  ) {
+    const validated = await this.validatePending(context, interactionId, input)
+
     const claimed = await prisma.agentInteraction.updateMany({
       where: {
-        id: pending.id,
+        id: validated.id,
 
         status: 'PENDING',
 
@@ -160,7 +178,7 @@ export const interactionService = {
       data: {
         status: 'PROCESSING',
 
-        answers: JSON.parse(JSON.stringify(response)),
+        answers: JSON.parse(JSON.stringify(validated.response)),
       },
     })
 
@@ -168,15 +186,7 @@ export const interactionService = {
       throw new AppError('Interaction already claimed', 409)
     }
 
-    return {
-      id: pending.id,
-
-      continuation,
-
-      interactionRequest,
-
-      response,
-    }
+    return validated
   },
 
   async complete(id: string) {
